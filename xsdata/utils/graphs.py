@@ -1,6 +1,9 @@
 from typing import Dict, Iterator, List, Set
 
 
+from typing import Dict, Iterator, List, Set
+
+
 def strongly_connected_components(edges: Dict[str, List[str]]) -> Iterator[Set[str]]:
     """
     Compute Strongly Connected Components of a directed graph.
@@ -13,27 +16,34 @@ def strongly_connected_components(edges: Dict[str, List[str]]) -> Iterator[Set[s
     identified: Set[str] = set()
     stack: List[str] = []
     index: Dict[str, int] = {}
-    boundaries: List[int] = []
-
-    def dfs(v: str) -> Iterator[Set[str]]:
-        index[v] = len(stack)
-        stack.append(v)
-        boundaries.append(index[v])
-
-        for w in edges[v]:
-            if w not in index:
-                yield from dfs(w)
-            elif w not in identified:
-                while index[w] < boundaries[-1]:
-                    boundaries.pop()
-
-        if boundaries[-1] == index[v]:
-            boundaries.pop()
-            scc = set(stack[index[v] :])
-            del stack[index[v] :]
-            identified.update(scc)
-            yield scc
-
-    for vertex in set(edges):
-        if vertex not in index:
-            yield from dfs(vertex)
+    lowlink: Dict[str, int] = {}
+    on_stack: Set[str] = set()
+    
+    def strongconnect(node: str) -> Iterator[Set[str]]:
+        nonlocal index, lowlink, stack, on_stack, identified
+        index[node] = len(index)
+        lowlink[node] = index[node]
+        stack.append(node)
+        on_stack.add(node)
+        
+        for neighbor in edges.get(node, []):
+            if neighbor not in index:
+                yield from strongconnect(neighbor)
+                lowlink[node] = min(lowlink[node], lowlink[neighbor])
+            elif neighbor in on_stack:
+                lowlink[node] = min(lowlink[node], index[neighbor])
+        
+        if lowlink[node] == index[node]:
+            component = set()
+            while True:
+                popped = stack.pop()
+                on_stack.remove(popped)
+                component.add(popped)
+                identified.add(popped)
+                if popped == node:
+                    break
+            yield component
+    
+    for node in edges:
+        if node not in identified:
+            yield from strongconnect(node)
