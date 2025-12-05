@@ -143,9 +143,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
 
         tokens = attr.default.split() if attr.restrictions.tokens else [attr.default]
 
-        if len(tokens) == 1 and attr.is_enumeration and attr.restrictions.tokens:
-            attr.restrictions.tokens = False
-
         # Enumerations are also fixed!!!
         strict = attr.fixed
 
