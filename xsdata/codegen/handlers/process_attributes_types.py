@@ -228,10 +228,35 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
     @classmethod
     def update_restrictions(cls, attr: Attr, datatype: DataType):
-        attr.restrictions.format = datatype.format
+        """Update attribute restrictions based on the given datatype."""
+        restrictions = attr.restrictions
 
-        if datatype in (DataType.NMTOKENS, DataType.IDREFS):
-            attr.restrictions.tokens = True
+        if datatype in (DataType.STRING, DataType.NORMALIZED_STRING, DataType.TOKEN,
+                       DataType.LANGUAGE, DataType.NAME, DataType.NCNAME,
+                       DataType.NMTOKEN, DataType.ID, DataType.IDREF,
+                       DataType.ENTITY):
+            restrictions.min_inclusive = None
+            restrictions.max_inclusive = None
+            restrictions.min_exclusive = None
+            restrictions.max_exclusive = None
+        elif datatype in (DataType.DECIMAL, DataType.FLOAT, DataType.DOUBLE,
+                         DataType.INTEGER, DataType.NON_POSITIVE_INTEGER,
+                         DataType.NEGATIVE_INTEGER, DataType.LONG,
+                         DataType.INT, DataType.SHORT, DataType.BYTE,
+                         DataType.NON_NEGATIVE_INTEGER, DataType.POSITIVE_INTEGER,
+                         DataType.UNSIGNED_LONG, DataType.UNSIGNED_INT,
+                         DataType.UNSIGNED_SHORT, DataType.UNSIGNED_BYTE):
+            restrictions.min_length = None
+            restrictions.max_length = None
+        elif datatype in (DataType.DATE, DataType.TIME, DataType.DATE_TIME,
+                         DataType.DURATION, DataType.G_DAY, DataType.G_MONTH,
+                         DataType.G_MONTH_DAY, DataType.G_YEAR, DataType.G_YEAR_MONTH):
+            restrictions.min_length = None
+            restrictions.max_length = None
+            restrictions.min_inclusive = None
+            restrictions.max_inclusive = None
+            restrictions.min_exclusive = None
+            restrictions.max_exclusive = None
 
     @classmethod
     def detect_lazy_namespace(cls, source: Class, target: Class, attr: Attr):
