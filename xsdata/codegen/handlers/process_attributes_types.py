@@ -56,23 +56,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         else:
             self.process_dependency_type(target, attr, attr_type)
 
-    @classmethod
-    def process_native_type(cls, attr: Attr, attr_type: AttrType):
-        """
-        Process native attribute types.
-
-        - Update restrictions from the datatype
-        - Reset attribute type if there is a pattern restriction
-        """
-        datatype = attr_type.datatype
-
-        assert datatype is not None
-
-        cls.update_restrictions(attr, datatype)
-
-        if attr.restrictions.pattern:
-            cls.reset_attribute_type(attr_type)
-
     def find_dependency(self, attr_type: AttrType, tag: str) -> Optional[Class]:
         """
         Find dependency for the given attribute and tag.
@@ -96,20 +79,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
                 return result
 
         return None
-
-    def process_inner_type(self, target: Class, attr: Attr, attr_type: AttrType):
-        """
-        Process an attributes type that depends on an inner type.
-
-        Ignore inner circular references.
-        """
-        if attr_type.circular:
-            return
-
-        inner = self.container.find_inner(target, attr_type.qname)
-        if inner.is_simple_type:
-            self.copy_attribute_properties(inner, target, attr, attr_type)
-            target.inner.remove(inner)
 
     def process_dependency_type(self, target: Class, attr: Attr, attr_type: AttrType):
         """
@@ -192,22 +161,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         if attr_type.circular:
             logger.debug("Possible circular reference %s, %s", target.name, source.name)
-
-    def is_circular_dependency(self, source: Class, target: Class, seen: Set) -> bool:
-        """Check if any source dependencies recursively match the target
-        class."""
-
-        if source is target or source.status == Status.FLATTENING:
-            return True
-
-        for qname in self.cached_dependencies(source):
-            if qname not in seen:
-                seen.add(qname)
-                check = self.container.find(qname)
-                if check and self.is_circular_dependency(check, target, seen):
-                    return True
-
-        return False
 
     def cached_dependencies(self, source: Class) -> Tuple[str]:
         """Returns from cache the source class dependencies as a collection of
