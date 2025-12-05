@@ -19,7 +19,6 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
         repeat = False
         for attr in list(target.attrs):
             if attr.is_group:
-                repeat = True
                 self.process_attribute(target, attr)
 
         if repeat:
