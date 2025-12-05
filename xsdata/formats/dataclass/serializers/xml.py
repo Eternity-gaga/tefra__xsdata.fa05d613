@@ -176,10 +176,10 @@ class XmlSerializer(AbstractSerializer):
         lists."""
         if value or var.nillable or var.required:
             if value and collections.is_array(value[0]):
+                yield from self.write_element(value, var, namespace)
+            else:
                 for val in value:
                     yield from self.write_element(val, var, namespace)
-            else:
-                yield from self.write_element(value, var, namespace)
 
     def write_mixed_content(
         self, values: List, var: XmlVar, namespace: NoneStr
