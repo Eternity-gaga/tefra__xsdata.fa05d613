@@ -174,7 +174,6 @@ class Filters:
 
     def class_bases(self, obj: Class, class_name: str) -> List[str]:
         """Return a list of base class names."""
-        bases = []
         for obj_ext in obj.extensions:
             bases.append(self.type_name(obj_ext.type))
 
