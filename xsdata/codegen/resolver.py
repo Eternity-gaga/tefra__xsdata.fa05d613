@@ -115,9 +115,39 @@ class DependenciesResolver:
         return [qname for qname in self.class_list if qname not in self.class_map]
 
     @staticmethod
-    def create_class_list(classes: List[Class]) -> List[str]:
+    def create_class_list(classes: List[Class]) ->List[str]:
         """Use topology sort to return a flat list for all the dependencies."""
-        return toposort_flatten({obj.qname: set(obj.dependencies()) for obj in classes})
+        graph = {}
+        class_map = {obj.qname: obj for obj in classes}
+    
+        for obj in classes:
+            dependencies = set()
+        
+            # Add attribute type dependencies
+            for attr in obj.attrs:
+                for attr_type in attr.types:
+                    if attr_type.qname in class_map:
+                        dependencies.add(attr_type.qname)
+            
+                # Add choice type dependencies
+                for choice in attr.choices:
+                    for choice_type in choice.types:
+                        if choice_type.qname in class_map:
+                            dependencies.add(choice_type.qname)
+        
+            # Add extension type dependencies
+            for ext in obj.extensions:
+                if ext.type.qname in class_map:
+                    dependencies.add(ext.type.qname)
+        
+            # Add inner class dependencies
+            for inner in obj.inner:
+                if inner.qname in class_map:
+                    dependencies.add(inner.qname)
+        
+            graph[obj.qname] = dependencies
+    
+        return toposort_flatten(graph)
 
     @staticmethod
     def create_class_map(classes: List[Class]) -> Dict[str, Class]:
