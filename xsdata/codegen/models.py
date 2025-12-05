@@ -82,27 +82,11 @@ class Restrictions:
         if self.max_occurs is None and source.max_occurs is not None:
             self.max_occurs = source.max_occurs
 
-    def update(self, source: "Restrictions"):
-        keys = (
-            "min_exclusive",
-            "min_inclusive",
-            "min_length",
-            "max_exclusive",
-            "max_inclusive",
-            "max_length",
-            "total_digits",
-            "fraction_digits",
-            "length",
-            "white_space",
-            "pattern",
-            "explicit_timezone",
-            "process_contents",
-        )
-
-        for key in keys:
-            value = getattr(source, key)
-            if value is not None:
-                setattr(self, key, value)
+    def update(self, source: 'Restrictions'):
+        """Update properties from another instance."""
+        for field_name, field_value in asdict(source).items():
+            if field_value is not None:
+                setattr(self, field_name, field_value)
 
     def asdict(self, types: Optional[List[Type]] = None) -> Dict:
         """
