@@ -203,9 +203,9 @@ class XmlSerializer(AbstractSerializer):
         elif self.context.class_type.is_model(value):
             yield from self.write_xsi_type(value, var, namespace)
         elif var.is_element:
-            yield from self.write_element(value, var, namespace)
-        else:
             yield from self.write_data(value, var, namespace)
+        else:
+            yield from self.write_element(value, var, namespace)
 
     def write_derived_element(self, value: Any, namespace: NoneStr) -> Generator:
         if self.context.class_type.is_model(value.value):
