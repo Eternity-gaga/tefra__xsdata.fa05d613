@@ -104,13 +104,6 @@ class ClassContainer(ContainerInterface):
 
         return inner
 
-    def first(self, qname: str) -> Class:
-        classes = self.data.get(qname)
-        if not classes:
-            raise KeyError(f"Class {qname} not found")
-
-        return classes[0]
-
     def process(self):
         """The hidden naive recipe of processing xsd models."""
         self.process_classes(Steps.UNGROUP)
