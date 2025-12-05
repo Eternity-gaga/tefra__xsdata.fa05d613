@@ -303,7 +303,7 @@ class ClassUtils:
             attr.types = cls.filter_types(attr.types)
 
     @classmethod
-    def filter_types(cls, types: List[AttrType]) -> List[AttrType]:
+    def filter_types(cls, types: List[AttrType]) ->List[AttrType]:
         """
         Remove duplicate and invalid types.
 
@@ -311,16 +311,20 @@ class ClassUtils:
             1. xs:error
             2. xs:anyType and xs:anySimpleType when there are other types present
         """
-        types = collections.unique_sequence(types, key="qname")
-        types = collections.remove(types, lambda x: x.datatype == DataType.ERROR)
-
-        if len(types) > 1:
-            types = collections.remove(
-                types,
-                lambda x: x.datatype in (DataType.ANY_TYPE, DataType.ANY_SIMPLE_TYPE),
-            )
-
-        if not types:
-            types.append(AttrType(qname=str(DataType.STRING), native=True))
-
-        return types
+        # Remove duplicates by creating a dict with qname as key
+        unique_types = {t.qname: t for t in types}
+    
+        # Get the list of unique types
+        filtered = list(unique_types.values())
+    
+        # If there are multiple types, remove anyType and anySimpleType
+        if len(filtered) > 1:
+            filtered = [
+                t for t in filtered 
+                if t.qname not in {DataType.ANY_TYPE.value, DataType.ANY_SIMPLE_TYPE.value}
+            ]
+    
+        # Remove xs:error if present
+        filtered = [t for t in filtered if t.qname != DataType.ERROR.value]
+    
+        return filtered
