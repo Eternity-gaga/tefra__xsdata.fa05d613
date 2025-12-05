@@ -150,8 +150,6 @@ class JsonParser(AbstractParser):
         keys = set(data.keys())
         max_score = -1.0
         for clazz in classes:
-            if not self.context.class_type.is_model(clazz):
-                continue
 
             if self.context.local_names_match(keys, clazz):
                 candidate = self.bind_optional_dataclass(data, clazz)
@@ -159,9 +157,6 @@ class JsonParser(AbstractParser):
                 if score > max_score:
                     max_score = score
                     obj = candidate
-
-        if obj:
-            return obj
 
         raise ParserError(
             f"Failed to bind object with properties({list(data.keys())}) "
