@@ -178,36 +178,6 @@ class JsonParser(AbstractParser):
         except Exception:
             return None
 
-    def bind_value(
-        self, meta: XmlMeta, var: XmlVar, value: Any, recursive: bool = False
-    ) -> Any:
-        """Main entry point for binding values."""
-
-        # xs:anyAttributes get it out of the way, it's the mapping exception!
-        if var.is_attributes:
-            return dict(value)
-
-        # Repeating element, recursively bind the values
-        if not recursive and var.list_element and isinstance(value, list):
-            assert var.factory is not None
-            return var.factory(self.bind_value(meta, var, val, True) for val in value)
-
-        # If not dict this is an text or tokens value.
-        if not isinstance(value, dict):
-            return self.bind_text(meta, var, value)
-
-        keys = value.keys()
-        if keys == self.context.class_type.any_keys:
-            # Bind data to AnyElement dataclass
-            return self.bind_dataclass(value, self.context.class_type.any_element)
-
-        if keys == self.context.class_type.derived_keys:
-            # Bind data to AnyElement dataclass
-            return self.bind_derived_value(meta, var, value)
-
-        # Bind data to a user defined dataclass
-        return self.bind_complex_type(meta, var, value)
-
     def bind_text(self, meta: XmlMeta, var: XmlVar, value: Any) -> Any:
         """Bind text/tokens value entrypoint."""
         if var.is_elements:
