@@ -38,16 +38,19 @@ class DefinitionsMapper:
         ]
 
     @classmethod
-    def map_port(cls, definitions: Definitions, port: ServicePort) -> Iterator[Class]:
+    def map_port(cls, definitions: Definitions, port: ServicePort) ->Iterator[Class
+        ]:
         """Step 2: Match a ServicePort to a Binding and PortType object and
         delegate the process to the next entry point."""
-
         binding = definitions.find_binding(text.suffix(port.binding))
+        if binding is None:
+            return
+
         port_type = definitions.find_port_type(text.suffix(binding.type))
+        if port_type is None:
+            return
 
-        elements = itertools.chain(binding.extended_elements, port.extended_elements)
-        config = cls.attributes(elements)
-
+        config = cls.attributes(binding.extended_elements)
         yield from cls.map_binding(definitions, binding, port_type, config)
 
     @classmethod
