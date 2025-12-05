@@ -23,12 +23,13 @@ F = TypeVar("F", bound=Callable[..., Any])
 FC = TypeVar("FC", Callable[..., Any], Command)
 
 
-def model_options(obj: Any) -> Callable[[FC], FC]:
-    def decorator(f: F) -> F:
-        for option in reversed(list(build_options(obj, ""))):
-            option(f)
+def model_options(obj: Any) ->Callable[[FC], FC]:
+    """Decorate a click command with options derived from a dataclass model."""
+    def decorator(f: FC) -> FC:
+        parent = text.kebab_case(obj.__class__.__name__)
+        for option in build_options(obj, parent):
+            f = option(f)
         return f
-
     return decorator
 
 
