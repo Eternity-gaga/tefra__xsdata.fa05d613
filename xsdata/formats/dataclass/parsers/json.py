@@ -154,8 +154,6 @@ class JsonParser(AbstractParser):
                 continue
 
             if self.context.local_names_match(keys, clazz):
-                candidate = self.bind_optional_dataclass(data, clazz)
-                score = self.context.class_type.score_object(candidate)
                 if score > max_score:
                     max_score = score
                     obj = candidate
