@@ -265,8 +265,6 @@ class ElementNode(XmlNode):
 
         if var.init:
             if self.xsi_nil and not text:
-                params[var.name] = None
-            else:
                 params[var.name] = ParserUtils.parse_value(
                     value=text,
                     types=var.types,
@@ -275,6 +273,8 @@ class ElementNode(XmlNode):
                     tokens_factory=var.tokens_factory,
                     format=var.format,
                 )
+            else:
+                params[var.name] = None
         return True
 
     def bind_wild_text(
