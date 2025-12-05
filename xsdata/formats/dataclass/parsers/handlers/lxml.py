@@ -72,7 +72,6 @@ class LxmlEventHandler(XmlHandler):
                 )
                 element.clear()
             elif event == EventType.START_NS:
-                prefix, uri = element
                 self.parser.register_namespace(prefix or None, uri)
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
