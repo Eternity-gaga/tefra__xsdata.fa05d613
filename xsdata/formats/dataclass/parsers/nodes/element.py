@@ -277,9 +277,8 @@ class ElementNode(XmlNode):
                 )
         return True
 
-    def bind_wild_text(
-        self, params: Dict, var: XmlVar, txt: Optional[str], tail: Optional[str]
-    ) -> bool:
+    def bind_wild_text(self, params: Dict, var: XmlVar, txt: Optional[str],
+        tail: Optional[str]) ->bool:
         """
         Extract the text and tail content and bind it accordingly in the params
         dictionary. Return if any data was bound.
@@ -288,33 +287,40 @@ class ElementNode(XmlNode):
         - var is present in the params assign the text and tail to the generic object.
         - Otherwise bind the given element to a new generic object.
         """
+        if txt is None and tail is None:
+            return False
 
         txt = ParserUtils.normalize_content(txt)
         tail = ParserUtils.normalize_content(tail)
-        if txt is None and tail is None:
-            return False
+        any_factory = self.context.class_type.any_element
 
         if var.list_element:
             items = params.get(var.name)
             if items is None:
-                params[var.name] = items = PendingCollection(None, var.factory)
+                params[var.name] = PendingCollection([], var.factory)
+                items = params[var.name]
 
-            items.insert(0, txt)
+            if txt:
+                items.insert(0, any_factory(text=txt))
             if tail:
-                items.append(tail)
-
+                items.append(any_factory(text=tail))
+        elif var.name in params:
+            existing = params[var.name]
+            if isinstance(existing, any_factory):
+                if txt and existing.text is None:
+                    existing.text = txt
+                if tail:
+                    if existing.children is None:
+                        existing.children = []
+                    existing.children.append(any_factory(text=tail))
+            else:
+                children = [any_factory(text=txt)] if txt else []
+                if tail:
+                    children.append(any_factory(text=tail))
+                params[var.name] = any_factory(children=[existing] + children)
         else:
-            previous = params.get(var.name, None)
-            factory = self.context.class_type.any_element
-            generic = factory(
-                text=txt,
-                tail=tail,
-                attributes=ParserUtils.parse_any_attributes(self.attrs, self.ns_map),
-            )
-            if previous:
-                generic.children.append(previous)
-
-            params[var.name] = generic
+            children = [any_factory(text=tail)] if tail else None
+            params[var.name] = any_factory(text=txt, children=children)
 
         return True
 
