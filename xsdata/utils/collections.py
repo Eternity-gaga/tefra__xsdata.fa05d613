@@ -90,9 +90,6 @@ def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
     common-elements
     """
     neighbors = defaultdict(set)
-    for each in lists:
-        for item in each:
-            neighbors[item].update(each)
 
     def component(node: Any, neigh: Dict[Any, Set], see: Set[Any]):
         nodes = {node}
