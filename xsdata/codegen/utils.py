@@ -248,11 +248,6 @@ class ClassUtils:
             source.restrictions.min_occurs or 0,
         )
 
-        target.restrictions.max_occurs = max(
-            target.restrictions.max_occurs or 1,
-            source.restrictions.max_occurs or 1,
-        )
-
         if source.restrictions.sequence is not None:
             target.restrictions.sequence = source.restrictions.sequence
 
