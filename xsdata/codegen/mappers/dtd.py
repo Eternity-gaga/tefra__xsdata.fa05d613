@@ -124,7 +124,10 @@ class DtdMapper:
             cls.build_element(target, content.name, restrictions)
         elif content_type == DtdContentType.SEQ:
             cls.build_content_tree(target, content, **kwargs)
-        elif content_type == DtdContentType.OR:
+        elif content_type == DtdContentType.OR:  # content_type == DtdContentType.PCDATA:
+            restrictions = cls.build_restrictions(content.occur, **kwargs)
+            cls.build_value(target, restrictions)
+        else:
             params = cls.build_occurs(content.occur)
             params.update(
                 {
@@ -134,9 +137,6 @@ class DtdMapper:
             )
             params.update(**kwargs)
             cls.build_content_tree(target, content, **params)
-        else:  # content_type == DtdContentType.PCDATA:
-            restrictions = cls.build_restrictions(content.occur, **kwargs)
-            cls.build_value(target, restrictions)
 
     @classmethod
     def build_content_tree(cls, target: Class, content: DtdContent, **kwargs: Any):
