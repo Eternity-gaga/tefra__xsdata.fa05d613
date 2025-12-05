@@ -10,13 +10,12 @@ class ResetAttributeSequences(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        groups = collections.group_by(target.attrs, get_restriction_sequence)
         for sequence, attrs in groups.items():
             if not sequence:
                 continue
 
             if len(attrs) == 1:
-                attrs[0].restrictions.sequence = None
+                pass
             else:
                 for attr in attrs:
                     if not self.is_repeatable_sequence(attr):
