@@ -460,14 +460,6 @@ class XmlVarBuilder:
         return None
 
     @classmethod
-    def is_any_type(cls, types: Sequence[Type], xml_type: str) -> bool:
-        """Return whether the given xml type supports derived values."""
-        if xml_type in (XmlType.ELEMENT, XmlType.ELEMENTS):
-            return object in types
-
-        return False
-
-    @classmethod
     def analyze_types(
         cls, type_hint: Any, globalns: Any
     ) -> Tuple[Any, Any, Tuple[Type, ...]]:
@@ -499,36 +491,6 @@ class XmlVarBuilder:
             return origin, sub_origin, tuple(converter.sort_types(types))
         except Exception:
             raise XmlContextError(f"Unsupported typing: {type_hint}")
-
-    def is_valid(
-        self,
-        xml_type: str,
-        origin: Any,
-        sub_origin: Any,
-        types: Sequence[Type],
-        tokens: bool,
-        init: bool,
-    ) -> bool:
-        """Validate the given xml type against common unsupported cases."""
-
-        if not init:
-            # Ignore init==false vars
-            return True
-
-        if xml_type == XmlType.ATTRIBUTES:
-            # Attributes need origin dict, no sub origin and tokens
-            if origin is not dict or sub_origin or tokens:
-                return False
-        elif origin is dict or tokens and origin not in (list, tuple):
-            # Origin dict is only supported by Attributes
-            # xs:NMTOKENS need origin list
-            return False
-
-        if object in types and xml_type != XmlType.ELEMENTS:
-            # Any type, secondary types are not allowed except for 'Elements' XML type
-            return len(types) == 1
-
-        return self.is_typing_supported(types)
 
     def is_typing_supported(self, types: Sequence[Type]) -> bool:
         # Validate all types are registered in the converter.
