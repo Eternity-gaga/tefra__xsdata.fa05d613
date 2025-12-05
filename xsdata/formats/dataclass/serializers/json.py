@@ -62,7 +62,6 @@ class JsonSerializer(AbstractSerializer):
                 "JsonSerializer indent property is deprecated, use SerializerConfig",
                 DeprecationWarning,
             )
-            indent = self.indent
         elif self.config.pretty_print:
             indent = self.config.pretty_print_indent or 2
 
