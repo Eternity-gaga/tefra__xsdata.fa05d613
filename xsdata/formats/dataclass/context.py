@@ -206,7 +206,6 @@ class XmlContext:
         """Build the binding metadata for the given class and all of its
         dependencies."""
         if clazz not in self.cache:
-            meta = self.build(clazz, parent_ns)
             for var in meta.get_all_vars():
                 types = var.element_types if var.elements else var.types
                 for tp in types:
