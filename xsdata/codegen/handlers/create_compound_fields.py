@@ -37,11 +37,14 @@ class CreateCompoundFields(RelativeHandlerInterface):
 
     @classmethod
     def calculate_choice_min_occurs(cls, attrs: List[Attr]):
+        """Calculate and update the minimum occurrences for attributes in a choice group."""
         for attr in attrs:
+            choice = attr.restrictions.choice
             for path in attr.restrictions.path:
                 name, index, mi, ma = path
-                if name == CHOICE and mi <= 1:
+                if name == CHOICE and index == choice and mi <= 1:
                     attr.restrictions.min_occurs = 0
+                    break
 
     @classmethod
     def update_counters(cls, attr: Attr, counters: Dict):
