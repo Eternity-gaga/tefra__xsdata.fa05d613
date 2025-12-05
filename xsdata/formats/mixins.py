@@ -93,6 +93,4 @@ class AbstractGenerator(abc.ABC):
 
             if obj.package not in packages:
                 packages[obj.package] = self.package_name(obj.package)
-
-            obj.module = modules[obj.module]
             obj.package = packages[obj.package]
