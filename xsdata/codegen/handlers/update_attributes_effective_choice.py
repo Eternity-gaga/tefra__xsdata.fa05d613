@@ -45,17 +45,7 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
                     sequences.add(attr.restrictions.sequence)
 
             if len(min_occurs) == len(max_occurs) == len(sequences) == 1:
-                for attr in attrs:
-                    assert attr.restrictions.max_occurs is not None
-                    assert attr.restrictions.sequence is not None
-
-                    attr.restrictions.choice = None
-                    cls.reset_effective_choice(
-                        attr.restrictions.path,
-                        "s",
-                        attr.restrictions.sequence,
-                        attr.restrictions.max_occurs,
-                    )
+                pass
 
     @classmethod
     def reset_effective_choice(
