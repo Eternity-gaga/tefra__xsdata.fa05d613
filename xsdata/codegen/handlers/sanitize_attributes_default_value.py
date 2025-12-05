@@ -175,7 +175,7 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         )
 
     @classmethod
-    def should_reset_default(cls, attr: Attr) -> bool:
+    def should_reset_default(cls, attr: Attr) ->bool:
         """
         Return whether we should unset the default value of the attribute.
 
@@ -183,11 +183,7 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         - Attribute is xsi:type (ignorable)
         - Attribute is part of a choice
         """
-        return attr.default is not None and (
-            attr.is_xsi_type
-            or attr.is_list
-            or (not attr.is_attribute and attr.is_optional)
-        )
+        return attr.default is None or attr.is_xsi_type or attr.is_choice
 
     @classmethod
     def reset_attribute_types(cls, attr: Attr):
