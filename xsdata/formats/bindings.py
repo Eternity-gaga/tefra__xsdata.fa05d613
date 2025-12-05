@@ -13,19 +13,23 @@ class AbstractSerializer(abc.ABC):
 
 
 class AbstractParser(abc.ABC):
-    def from_path(self, path: pathlib.Path, clazz: Optional[Type[T]] = None) -> T:
+
+    def from_path(self, path: pathlib.Path, clazz: Optional[Type[T]]=None) ->T:
         """Parse the input file path and return the resulting object tree."""
-        return self.parse(str(path.resolve()), clazz)
+        with open(path, 'r') as f:
+            content = f.read()
+        return self.parse(content, clazz)
 
-    def from_string(self, source: str, clazz: Optional[Type[T]] = None) -> T:
+    def from_string(self, source: str, clazz: Optional[Type[T]]=None) ->T:
         """Parse the input string and return the resulting object tree."""
-        return self.from_bytes(source.encode(), clazz)
+        return self.parse(source, clazz)
 
-    def from_bytes(self, source: bytes, clazz: Optional[Type[T]] = None) -> T:
+    def from_bytes(self, source: bytes, clazz: Optional[Type[T]]=None) ->T:
         """Parse the input bytes array return the resulting object tree."""
-        return self.parse(io.BytesIO(source), clazz)
+        return self.parse(source.decode('utf-8'), clazz)
 
     @abc.abstractmethod
-    def parse(self, source: Any, clazz: Optional[Type[T]] = None) -> T:
+    def parse(self, source: Any, clazz: Optional[Type[T]]=None) ->T:
         """Parse the input stream or filename and return the resulting object
         tree."""
+        pass
