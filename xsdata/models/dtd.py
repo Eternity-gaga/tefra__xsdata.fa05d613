@@ -81,9 +81,9 @@ class DtdElement:
     ns_map: Dict
 
     @property
-    def qname(self) -> str:
-        namespace = self.ns_map.get(self.prefix)
-        return build_qname(namespace, self.name)
+    def qname(self) ->str:
+        """TODO: Implement this function"""
+        return build_qname(self.prefix, self.name)
 
 
 @dataclass
