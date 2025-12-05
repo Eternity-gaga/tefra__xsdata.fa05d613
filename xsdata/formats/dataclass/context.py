@@ -48,6 +48,7 @@ class XmlContext:
         self.sys_modules = 0
 
     def reset(self):
+        """Clear all cached metadata and reset the context state."""
         self.cache.clear()
         self.xsi_cache.clear()
         self.sys_modules = 0
