@@ -116,7 +116,6 @@ class XmlMetaBuilder:
         attribute_name_generator: Callable,
     ):
         """Build the binding metadata for the given dataclass fields."""
-        type_hints = get_type_hints(clazz, globalns=self.globalns)
         builder = XmlVarBuilder(
             class_type=self.class_type,
             default_xml_type=self.default_xml_type(clazz),
@@ -126,8 +125,6 @@ class XmlMetaBuilder:
 
         for field in self.class_type.get_fields(clazz):
             real_clazz = self.find_declared_class(clazz, field.name)
-            globalns = sys.modules[real_clazz.__module__].__dict__
-            parent_namespace = namespace
             if real_clazz is not clazz and "Meta" in real_clazz.__dict__:
                 parent_namespace = getattr(real_clazz.Meta, "namespace", namespace)
 

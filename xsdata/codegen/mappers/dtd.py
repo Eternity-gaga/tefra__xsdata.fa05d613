@@ -98,15 +98,13 @@ class DtdMapper:
 
     @classmethod
     def build_mixed_content(cls, target: Class, content: DtdContent):
-        if content.left and content.left.type == DtdContentType.PCDATA:
-            target.mixed = True
-            content.left = None
-        elif content.right and content.right.type == DtdContentType.PCDATA:
-            target.mixed = True
-            content.right = None
-
-        target.tag = Tag.COMPLEX_TYPE
-        cls.build_content(target, content)
+        """Build mixed content model for a class."""
+        # Add text content attribute
+        text_restrictions = Restrictions(min_occurs=0, max_occurs=sys.maxsize)
+        cls.build_value(target, text_restrictions)
+    
+        # Process child elements
+        cls.build_content(target, content, min_occurs=0, max_occurs=sys.maxsize)
 
     @classmethod
     def build_extension(cls, target: Class, data_type: DataType):
