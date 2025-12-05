@@ -79,11 +79,11 @@ class UserXmlParser(NodeParser):
         :param name: Element qualified name
         :param kwargs: Event keyword arguments
         """
-        key = (event, name)
-        if key not in self.emit_cache:
-            method_name = f"{event}_{snake_case(local_name(name))}"
-            self.emit_cache[key] = getattr(self, method_name, None)
+        local = local_name(name)
+        if not local:
+            return
 
-        method = self.emit_cache[key]
-        if method:
+        method_name = f"{event}_{snake_case(local)}"
+        if hasattr(self, method_name):
+            method = getattr(self, method_name)
             method(**kwargs)
