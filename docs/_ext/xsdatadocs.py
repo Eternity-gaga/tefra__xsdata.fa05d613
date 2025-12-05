@@ -34,28 +34,6 @@ class CLI(SphinxDirective):
     def run(self) -> List[Node]:
         document = self.state.document
 
-        try:
-            location = self.state_machine.get_source_and_line(self.lineno)
-            output = self.execute()
-            output = self.lines_filter(f"{self.arguments[0]}\n{output}", location)
-
-            literal: Element = nodes.literal_block(output, output)
-            literal["force"] = "force" in self.options
-
-            self.set_source_info(literal)
-            self.add_name(literal)
-
-            literal["language"] = self.options.get("language", "text")
-            literal["classes"] += self.options.get("class", [])
-
-            caption = self.options.get("caption")
-            if caption:
-                literal = container_wrapper(self, literal, caption)
-
-            return [literal]
-        except Exception as exc:
-            return [document.reporter.warning(exc, line=self.lineno)]
-
     def execute(self) -> str:
         args = shlex.split(self.arguments[0])
         out, err = subprocess.Popen(
