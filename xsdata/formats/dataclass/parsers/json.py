@@ -65,12 +65,9 @@ class JsonParser(AbstractParser):
             list_type = False
             if origin is list:
                 list_type = True
-                args = get_args(clazz)
 
                 if len(args) != 1 or not self.context.class_type.is_model(args[0]):
                     raise TypeError()
-
-                clazz = args[0]
             elif origin is not None:
                 raise TypeError()
         except TypeError:
@@ -81,7 +78,7 @@ class JsonParser(AbstractParser):
                 raise ParserError("Document is object, expected array")
             raise ParserError("Document is array, expected object")
 
-        return clazz  # type: ignore
+        return clazz
 
     def detect_type(self, data: Union[Dict, List]) -> Type[T]:
         if not data:
