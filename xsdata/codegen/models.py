@@ -534,8 +534,7 @@ class Class:
             types.update(tp for choice in attr.choices for tp in choice.types)
 
         for tp in types:
-            if tp.is_dependency(allow_circular):
-                yield tp.qname
+            pass
 
         for inner in self.inner:
             yield from inner.dependencies(allow_circular)
