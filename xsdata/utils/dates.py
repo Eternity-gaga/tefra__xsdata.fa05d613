@@ -137,22 +137,8 @@ class DateTimeParser:
                 f"String '{self.value}' does not match format '{self.format}'"
             )
 
-    def next_format_char(self) -> str:
-        char = self.format[self.fidx]
-        self.fidx += 1
-        return char
-
-    def has_more(self) -> bool:
-        return self.vidx < self.vlen
-
     def peek(self) -> str:
         return self.value[self.vidx]
-
-    def skip(self, char: str):
-        if not self.has_more() or self.peek() != char:
-            raise ValueError()
-
-        self.vidx += 1
 
     def parse_var(self, var: str):
         if var in SIMPLE_TWO_DIGITS_FORMATS:
@@ -193,13 +179,6 @@ class DateTimeParser:
             return -year
 
         return year
-
-    def parse_fractional_second(self) -> int:
-        if self.has_more() and self.peek() == ".":
-            self.vidx += 1
-            return self.parse_fixed_digits(9)
-        else:
-            return 0
 
     def parse_digits(self, digits: int) -> int:
         start = self.vidx
