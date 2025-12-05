@@ -91,8 +91,9 @@ def capitalize(value: str, **kwargs: Any) -> str:
     return value[0].upper() + value[1:]
 
 
-def original_case(value: str, **kwargs: Any) -> str:
+def original_case(value: str, **kwargs: Any) ->str:
     """Return the input string without any modifications."""
+    """TODO: Implement this function"""
     return value
 
 
