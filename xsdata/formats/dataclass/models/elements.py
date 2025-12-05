@@ -37,19 +37,21 @@ class XmlType:
 
 class MetaMixin:
     """Use this mixin for unit tests only!!!"""
-
     __slots__: Tuple[str, ...] = ()
 
     def __eq__(self, other: Any) -> bool:
-        return tuple(self) == tuple(other)
+        """Compare two objects for equality based on their attributes."""
+        if not isinstance(other, self.__class__):
+            return False
+        return self.__dict__ == other.__dict__
 
     def __iter__(self) -> Iterator:
-        for name in self.__slots__:
-            yield getattr(self, name)
+        """Iterate over the object's attributes."""
+        return iter(self.__dict__.items())
 
     def __repr__(self) -> str:
-        params = (f"{name}={getattr(self, name)!r}" for name in self.__slots__)
-        return f"{self.__class__.__qualname__}({', '.join(params)})"
+        """Return a string representation of the object."""
+        return f"{self.__class__.__name__}({self.__dict__})"
 
 
 class XmlVar(MetaMixin):
