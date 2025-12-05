@@ -55,8 +55,6 @@ class ClassValidator:
         same xs type."""
 
         for items in group_by(classes, get_tag).values():
-            if len(items) == 1:
-                continue
 
             index = cls.select_winner(list(items))
 
