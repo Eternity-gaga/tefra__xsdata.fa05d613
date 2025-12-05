@@ -32,9 +32,24 @@ class UnnestInnerClasses(RelativeHandlerInterface):
 
     @classmethod
     def clone_class(cls, inner: Class, name: str) -> Class:
-        clone = inner.clone()
-        clone.local_type = True
-        clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
+        """TODO: Implement this function"""
+        qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
+        clone = Class(
+            qname=qname,
+            location=inner.location,
+            module=inner.module,
+            package=inner.package,
+            help=inner.help,
+            mixed=inner.mixed,
+            abstract=inner.abstract,
+            ns_map=inner.ns_map,
+            type=inner.type,
+            substitutions=inner.substitutions,
+            extensions=inner.extensions,
+            restrictions=inner.restrictions,
+            attrs=inner.attrs,
+            inner=inner.inner,
+        )
         return clone
 
     @classmethod
