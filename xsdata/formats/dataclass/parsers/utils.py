@@ -73,10 +73,20 @@ class ParserUtils:
         return None
 
     @classmethod
-    def parse_any_attributes(cls, attrs: Dict, ns_map: Dict) -> Dict:
-        return {
-            key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
-        }
+    def parse_any_attributes(cls, attrs: Dict, ns_map: Dict) ->Dict:
+        """Parse all attributes, handling any qualified names in their values.
+    
+        Args:
+            attrs: Dictionary of attributes to parse
+            ns_map: Namespace mapping for resolving prefixes
+        
+        Returns:
+            A new dictionary with processed attributes
+        """
+        result = {}
+        for name, value in attrs.items():
+            result[name] = cls.parse_any_attribute(value, ns_map)
+        return result
 
     @classmethod
     def parse_any_attribute(cls, value: str, ns_map: Dict) -> str:
