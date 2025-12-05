@@ -348,7 +348,8 @@ class XmlTime(NamedTuple):
         return self.fractional_second // 1000
 
     @property
-    def duration(self) -> float:
+    def duration(self) ->float:
+        """Calculate the total duration in seconds including all time components and offset."""
         return (
             self.hour * DS_HOUR
             + self.minute * DS_MINUTE
