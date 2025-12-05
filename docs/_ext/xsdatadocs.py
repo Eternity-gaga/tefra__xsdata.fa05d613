@@ -83,11 +83,11 @@ class CLI(SphinxDirective):
         return text
 
 
-def setup(app: "Sphinx") -> Dict[str, Any]:
-    directives.register_directive("cli", CLI)
-
+def setup(app: 'Sphinx') ->Dict[str, Any]:
+    """TODO: Implement this function"""
+    app.add_directive('cli', CLI)
     return {
-        "version": "builtin",
-        "parallel_read_safe": True,
-        "parallel_write_safe": True,
+        'version': '0.1',
+        'parallel_read_safe': True,
+        'parallel_write_safe': True,
     }
