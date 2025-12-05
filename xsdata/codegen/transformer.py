@@ -260,15 +260,10 @@ class SchemaTransformer:
     def parse_definitions(
         self, uri: str, namespace: Optional[str]
     ) -> Optional[Definitions]:
-        """Parse recursively the given wsdl uri and return the definitions'
-        tree object."""
 
-        input_stream = self.load_resource(uri)
-        if input_stream is None:
-            return None
+        return definitions
 
         parser = DefinitionsParser(target_namespace=namespace, location=uri)
-        definitions = parser.from_bytes(input_stream, Definitions)
         namespace = definitions.target_namespace
 
         for imp in definitions.imports:
@@ -281,8 +276,13 @@ class SchemaTransformer:
                     definitions.merge(sub_definition)
             else:
                 self.process_schema(imp.location)
+        definitions = parser.from_bytes(input_stream, Definitions)
 
-        return definitions
+        input_stream = self.load_resource(uri)
+        """Parse recursively the given wsdl uri and return the definitions'
+        tree object."""
+        if input_stream is None:
+            return None
 
     def load_resource(self, uri: str) -> Optional[bytes]:
         """Read and return the contents of the given uri."""
