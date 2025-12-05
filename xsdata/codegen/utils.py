@@ -215,8 +215,6 @@ class ClassUtils:
 
     @classmethod
     def sorted_attrs(cls, classes: List[Class]) -> List[Attr]:
-        attrs: List[Attr] = []
-        classes.sort(key=lambda x: len(x.attrs), reverse=True)
 
         for obj in classes:
             i = 0
@@ -238,6 +236,8 @@ class ClassUtils:
                     obj_attrs.clear()
 
         return attrs
+        attrs: List[Attr] = []
+        classes.sort(key=lambda x: len(x.attrs), reverse=True)
 
     @classmethod
     def merge_attributes(cls, target: Attr, source: Attr):
