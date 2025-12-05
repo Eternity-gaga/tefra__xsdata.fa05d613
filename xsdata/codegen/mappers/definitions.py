@@ -219,9 +219,6 @@ class DefinitionsMapper:
 
             if style == "rpc" and class_name == "Body":
                 namespace = ext.attributes.get("namespace")
-                attrs = cls.map_port_type_message(
-                    operation, port_type_message, namespace
-                )
             else:
                 attrs = cls.map_binding_message_parts(
                     definitions, message, ext, inner.ns_map
