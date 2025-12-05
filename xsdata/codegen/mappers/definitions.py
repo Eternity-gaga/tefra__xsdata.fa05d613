@@ -289,7 +289,6 @@ class DefinitionsMapper:
         namespace: Optional[str],
     ) -> Iterator[Attr]:
         """Build an attribute for the given port type message."""
-        prefix, name = text.split(message.message)
         source_namespace = message.ns_map.get(prefix)
 
         if operation is None:
