@@ -81,12 +81,6 @@ class DefinitionsMapper:
         """Step 4: Convert a BindingOperation to a service class and delegate
         the process of all the message classes to the next entry point."""
 
-        attrs = [
-            cls.build_attr(key, str(DataType.STRING), native=True, default=config[key])
-            for key in sorted(config.keys(), key=len)
-            if config[key]
-        ]
-
         style = config.get("style", "document")
         name = f"{name}_{binding_operation.name}"
         namespace = cls.operation_namespace(config)
