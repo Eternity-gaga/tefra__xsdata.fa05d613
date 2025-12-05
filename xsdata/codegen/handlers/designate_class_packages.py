@@ -24,19 +24,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
     __slots__ = ()
 
-    def run(self):
-        structure_style = self.container.config.output.structure_style
-        if structure_style == StructureStyle.NAMESPACES:
-            self.group_by_namespace()
-        elif structure_style == StructureStyle.SINGLE_PACKAGE:
-            self.group_all_together()
-        elif structure_style == StructureStyle.CLUSTERS:
-            self.group_by_strong_components()
-        elif structure_style == StructureStyle.NAMESPACE_CLUSTERS:
-            self.group_by_namespace_clusters()
-        else:
-            self.group_by_filenames()
-
     def group_by_filenames(self):
         """Group uris by common path and auto assign package names to all
         classes."""
@@ -65,14 +52,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
             module = parts.pop()
             package = ".".join(parts)
             self.assign(classes, package, module)
-
-    def group_all_together(self):
-        """Group all classes together in the same module."""
-        package_parts = self.container.config.output.package.split(".")
-        module = package_parts.pop()
-        package = ".".join(package_parts)
-
-        self.assign(self.container, package, module)
 
     def group_by_strong_components(self):
         """Find circular imports and cluster their classes together."""
@@ -112,44 +91,3 @@ class DesignateClassPackages(ContainerHandlerInterface):
             obj.package = package
             obj.module = module
             cls.assign(obj.inner, package, module)
-
-    @classmethod
-    def group_common_paths(cls, paths: Iterable[str]) -> List[List[str]]:
-        prev = ""
-        index = 0
-        groups = defaultdict(list)
-        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
-
-        for path in sorted(paths):
-            if path.startswith(common_schemas_dir):
-                groups[0].append(path)
-            else:
-                path_parsed = urlparse(path)
-                common_path = os.path.commonpath((prev, path))
-                if not common_path or common_path == path_parsed.scheme:
-                    index += 1
-
-                prev = path
-                groups[index].append(path)
-
-        return list(groups.values())
-
-    def combine_ns_package(self, namespace: Optional[str]) -> List[str]:
-        result = self.container.config.output.package.split(".")
-
-        if namespace:
-            substitution = collections.first(
-                re.sub(sub.search, sub.replace, namespace)
-                for sub in self.container.config.substitutions.substitution
-                if sub.type == ObjectType.PACKAGE
-                and re.fullmatch(sub.search, namespace) is not None
-            )
-        else:
-            substitution = None
-
-        if substitution:
-            result.extend(substitution.split("."))
-        else:
-            result.extend(to_package_name(namespace).split("."))
-
-        return list(filter(None, result))
