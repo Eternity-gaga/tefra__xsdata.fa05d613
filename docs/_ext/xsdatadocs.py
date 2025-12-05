@@ -32,29 +32,22 @@ class CLI(SphinxDirective):
     }
 
     def run(self) -> List[Node]:
-        document = self.state.document
+        """Execute a command and display its output in a code block."""
+        text = self.execute()
+        location = (self.env.docname, self.lineno)
+        text = self.lines_filter(text, location)
 
-        try:
-            location = self.state_machine.get_source_and_line(self.lineno)
-            output = self.execute()
-            output = self.lines_filter(f"{self.arguments[0]}\n{output}", location)
+        node = nodes.literal_block(text, text)
+        node['language'] = self.options.get('language', 'text')
+        node['force'] = 'force' in self.options
+        if 'caption' in self.options:
+            node = container_wrapper(self, node, self.options['caption'])
 
-            literal: Element = nodes.literal_block(output, output)
-            literal["force"] = "force" in self.options
+        self.add_name(node)
+        if 'class' in self.options:
+            node['classes'].extend(self.options['class'])
 
-            self.set_source_info(literal)
-            self.add_name(literal)
-
-            literal["language"] = self.options.get("language", "text")
-            literal["classes"] += self.options.get("class", [])
-
-            caption = self.options.get("caption")
-            if caption:
-                literal = container_wrapper(self, literal, caption)
-
-            return [literal]
-        except Exception as exc:
-            return [document.reporter.warning(exc, line=self.lineno)]
+        return [node]
 
     def execute(self) -> str:
         args = shlex.split(self.arguments[0])
