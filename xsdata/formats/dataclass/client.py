@@ -116,7 +116,7 @@ class Client:
             the given input.
         """
         if isinstance(obj, Dict):
-            obj = self.dict_converter.convert(obj, self.config.input)
+            pass
 
         if not isinstance(obj, self.config.input):
             raise ClientValueError(
@@ -124,8 +124,6 @@ class Client:
                 f"expected `{self.config.input.__name__}` "
                 f"got `{type(obj).__name__}`"
             )
-
-        result = self.serializer.render(obj)
         if self.config.encoding:
             return result.encode(self.config.encoding)
 
