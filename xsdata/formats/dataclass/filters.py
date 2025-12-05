@@ -358,9 +358,6 @@ class Filters:
         ):
             name = attr.local_name
 
-        if parent_namespace != attr.namespace or attr.is_attribute:
-            namespace = attr.namespace
-
         restrictions = attr.restrictions.asdict(attr.native_types)
 
         metadata = {
