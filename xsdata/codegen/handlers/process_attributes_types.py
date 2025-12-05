@@ -111,7 +111,8 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             self.copy_attribute_properties(inner, target, attr, attr_type)
             target.inner.remove(inner)
 
-    def process_dependency_type(self, target: Class, attr: Attr, attr_type: AttrType):
+    def process_dependency_type(self, target: Class, attr: Attr, attr_type:
+        AttrType):
         """
         Process an attributes type that depends on any global type.
 
@@ -121,29 +122,21 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             3. Copy format restriction from an enumeration
             4. Set circular flag for the rest
         """
-        source = self.find_dependency(attr_type, attr.tag)
-        if not source:
-            logger.warning("Reset absent type: %s", attr_type.name)
-            use_str = not source or not source.is_complex
-            self.reset_attribute_type(attr_type, use_str)
-        elif source.is_simple_type:
+        source = self.find_dependency(attr_type, Tag.COMPLEX_TYPE)
+        if source is None:
+            source = self.find_dependency(attr_type, Tag.SIMPLE_TYPE)
+    
+        if source is None:
+            logger.warning("Missing dependency %s", attr_type.qname)
+            self.reset_attribute_type(attr_type)
+            return
+    
+        if source.is_simple_type:
             self.copy_attribute_properties(source, target, attr, attr_type)
         elif source.is_enumeration:
-            attr.restrictions.min_length = None
-            attr.restrictions.max_length = None
-            attr.restrictions.format = collections.first(
-                x.restrictions.format for x in source.attrs if x.restrictions.format
-            )
-            attr_type.reference = id(source)
-        elif source.is_element and source.abstract:
-            # Substitution groups with abstract elements are used like
-            # placeholders and shouldn't be added as standalone fields.
-            ClassUtils.remove_attribute(target, attr)
+            attr.restrictions.format = source.attrs[0].restrictions.format
         else:
-            if source.nillable:
-                attr.restrictions.nillable = True
             self.set_circular_flag(source, target, attr_type)
-            self.detect_lazy_namespace(source, target, attr)
 
     @classmethod
     def copy_attribute_properties(
