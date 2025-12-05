@@ -304,6 +304,7 @@ class Attr:
         return list(set(self.get_native_types()))
 
     @property
+    @property
     def user_types(self) -> Iterator[AttrType]:
         """Return an iterator of all the user defined types."""
         for tp in self.types:
