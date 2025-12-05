@@ -84,8 +84,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
             self.update_counters(attr, counters)
 
         min_occurs, max_occurs = self.sum_counters(counters)
-        name = self.choose_name(target, names, list(filter(None, substitutions)))
-        types = collections.unique_sequence(t for attr in attrs for t in attr.types)
 
         target.attrs.insert(
             pos,
