@@ -300,13 +300,6 @@ class GeneratorOutput:
                 CodeGenerationWarning,
             )
 
-        if self.union_type and not self.postponed_annotations:
-            self.postponed_annotations = True
-            warnings.warn(
-                "Enabling postponed annotations, because `union_type==True`",
-                CodeGenerationWarning,
-            )
-
     def update(self, **kwargs: Any):
         objects.update(self, **kwargs)
         self.format.validate()
