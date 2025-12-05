@@ -181,16 +181,19 @@ class XmlWriter:
 
         :param data: Element text or tail content
         """
-        value = self.encode_data(data)
-        self.flush_start(is_nil=value is None)
+        encoded = self.encode_data(data)
+        if encoded is None:
+            return
 
-        if value:
-            if not self.in_tail:
-                self.handler.characters(value)
+        if not self.in_tail:
+            self.flush_start(True)
+            self.handler.characters(encoded)
+            self.in_tail = True
+        else:
+            if self.tail is None:
+                self.tail = encoded
             else:
-                self.tail = value
-
-        self.in_tail = True
+                self.tail += encoded
 
     def end_tag(self, qname: str):
         """

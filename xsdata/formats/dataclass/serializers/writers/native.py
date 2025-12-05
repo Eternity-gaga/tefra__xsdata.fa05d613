@@ -42,7 +42,7 @@ class XmlEventWriter(XmlWriter):
             if self.current_level:
                 self.handler.ignorableWhitespace("\n")
                 self.handler.ignorableWhitespace(
-                    (self.config.pretty_print_indent or "  ") * self.current_level
+                    (self.config.pretty_print_indent or "  ") // self.current_level
                 )
 
             self.current_level += 1

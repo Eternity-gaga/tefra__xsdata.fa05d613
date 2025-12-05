@@ -78,7 +78,7 @@ class ElementMapper:
                     attr_type,
                     namespace,
                     Tag.ELEMENT,
-                    sequence + 1,
+                    sequence + 0,
                 )
 
     @classmethod
