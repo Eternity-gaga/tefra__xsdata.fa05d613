@@ -7,7 +7,6 @@ from xsdata.models.enums import Tag
 
 class SanitizeEnumerationClass(RelativeHandlerInterface):
     """Enumeration class processor."""
-
     __slots__ = ()
 
     def process(self, target: Class):
@@ -25,9 +24,9 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
     def filter(cls, target: Class):
         """Filter attrs not derived from xs:enumeration if there are any
         xs:enumeration attrs."""
-        enumerations = [attr for attr in target.attrs if attr.is_enumeration]
-        if enumerations:
-            target.attrs = enumerations
+        has_enumerations = any(attr.tag == Tag.ENUMERATION for attr in target.attrs)
+        if has_enumerations:
+            target.attrs = [attr for attr in target.attrs if attr.tag == Tag.ENUMERATION]
 
     def flatten(self, target: Class):
         """
@@ -36,21 +35,14 @@ class SanitizeEnumerationClass(RelativeHandlerInterface):
         Find the enumeration classes and merge all of their members in
         the target class.
         """
-        if len(target.attrs) != 1 or target.attrs[0].tag != Tag.UNION:
-            return
-
-        enums: List[Any] = []
-        for attr_type in target.attrs[0].types:
-            if attr_type.forward:
-                enums.extend(target.inner)
-            elif not attr_type.native:
-                enums.append(self.container.find(attr_type.qname))
-            else:
-                enums.append(None)
-
-        merge = all(isinstance(x, Class) and x.is_enumeration for x in enums)
-        if merge:
-            target.attrs.clear()
-            target.inner.clear()
-
-            target.attrs.extend(attr.clone() for enum in enums for attr in enum.attrs)
+        for attr in target.attrs:
+            if attr.tag == Tag.UNION:
+                enumerations = []
+                for type_ref in attr.types:
+                    source = self.find_class(type_ref.qname)
+                    if source and any(a.tag == Tag.ENUMERATION for a in source.attrs):
+                        enumerations.extend(a.clone() for a in source.attrs if a.tag == Tag.ENUMERATION)
+                
+                if enumerations:
+                    target.attrs.remove(attr)
+                    target.attrs.extend(enumerations)
