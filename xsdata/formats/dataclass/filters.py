@@ -705,9 +705,6 @@ class Filters:
             iterable_fmt = self.get_iterable_format()
             result = iterable_fmt.format(result)
 
-        if self.subscriptable_types:
-            return f"type[{result}]"
-
         return f"Type[{result}]"
 
     def field_type_names(
