@@ -6,7 +6,7 @@ from xsdata.codegen.models import Attr, Class, get_restriction_choice
 from xsdata.utils import collections
 
 
-class UpdateAttributesEffectiveChoice(HandlerInterface):
+class UpdateAttributesEffectiveChoice():
     """
     Look for fields that are repeated and mark them effectively as choices if
     they are not part of symmetrical sequences.
