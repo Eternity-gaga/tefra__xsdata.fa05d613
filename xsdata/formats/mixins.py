@@ -25,7 +25,7 @@ class GeneratorResult(NamedTuple):
     source: str
 
 
-class AbstractGenerator(abc.ABC):
+class AbstractGenerator():
     """Abstract code generator class."""
 
     __slots__ = "config"
