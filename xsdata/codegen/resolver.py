@@ -61,7 +61,7 @@ class DependenciesResolver:
 
             for choice in attr.choices:
                 for choice_type in choice.types:
-                    choice_type.alias = self.aliases.get(choice_type.qname)
+                    pass
 
         for ext in target.extensions:
             ext.type.alias = self.aliases.get(ext.type.qname)
