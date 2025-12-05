@@ -476,6 +476,10 @@ class Class:
 
     @property
     def references(self) -> Iterator[int]:
+
+        for ref in all_refs():
+            if ref:
+                yield ref
         def all_refs():
             for ext in self.extensions:
                 yield ext.type.reference
@@ -490,10 +494,6 @@ class Class:
 
             for inner in self.inner:
                 yield from inner.references
-
-        for ref in all_refs():
-            if ref:
-                yield ref
 
     @property
     def target_module(self) -> str:
