@@ -137,33 +137,48 @@ def kebab_case(value: str, **kwargs: Any) -> str:
     return "-".join(split_words(value))
 
 
-def split_words(value: str) -> List[str]:
+def split_words(value: str) ->List[str]:
     """Split a string on new capital letters and not alphanumeric
     characters."""
-    words: List[str] = []
-    buffer: List[str] = []
-    previous = None
-
-    def flush():
-        if buffer:
-            words.append("".join(buffer))
-            buffer.clear()
-
+    if not value:
+        return []
+    
+    words = []
+    current_word = []
+    prev_type = None
+    
     for char in value:
-        tp = classify(char)
-        if tp == StringType.OTHER:
-            flush()
-        elif not previous or tp == previous:
-            buffer.append(char)
-        elif tp == StringType.UPPER and previous != StringType.UPPER:
-            flush()
-            buffer.append(char)
-        else:
-            buffer.append(char)
-
-        previous = tp
-
-    flush()
+        current_type = classify(char)
+        
+        # Skip non-alphanumeric characters and split
+        if current_type == StringType.OTHER:
+            if current_word:
+                words.append(''.join(current_word))
+                current_word = []
+            prev_type = None
+            continue
+            
+        # Split when:
+        # 1. Previous was lowercase and current is uppercase
+        # 2. Previous was numeric and current is alphabetic
+        # 3. Previous was uppercase and current is lowercase (unless we're continuing an acronym)
+        if (prev_type == StringType.LOWER and current_type == StringType.UPPER) or \
+           (prev_type == StringType.NUMERIC and current_type != StringType.NUMERIC) or \
+           (prev_type == StringType.UPPER and current_type == StringType.LOWER and len(current_word) > 1):
+            if current_word:
+                words.append(''.join(current_word))
+                current_word = []
+        
+        # Add current character to current word
+        if current_type != StringType.OTHER:
+            current_word.append(char)
+        
+        prev_type = current_type
+    
+    # Add the last word if any
+    if current_word:
+        words.append(''.join(current_word))
+    
     return words
 
 
