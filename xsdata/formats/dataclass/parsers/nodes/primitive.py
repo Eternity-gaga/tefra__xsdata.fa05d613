@@ -45,7 +45,6 @@ class PrimitiveNode(XmlNode):
         objects.append((qname, obj))
 
         if self.mixed:
-            tail = ParserUtils.normalize_content(tail)
             if tail:
                 objects.append((None, tail))
 
