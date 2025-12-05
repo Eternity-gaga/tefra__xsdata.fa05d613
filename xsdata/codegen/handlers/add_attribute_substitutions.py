@@ -75,14 +75,6 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
                 self.substitutions[qname].append(attr)
 
     @classmethod
-    def prepare_substituted(cls, attr: Attr):
-        attr.restrictions.min_occurs = 0
-        if not attr.restrictions.choice:
-            choice = id(attr)
-            attr.restrictions.choice = choice
-            attr.restrictions.path.append(("c", choice, 1, 1))
-
-    @classmethod
     def create_substitution(cls, source: Class) -> Attr:
         """Create an attribute with type that refers to the given source class
         and namespaced qualified name."""
