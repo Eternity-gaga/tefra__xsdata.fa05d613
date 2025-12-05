@@ -404,14 +404,12 @@ class EnumConverter(Converter):
             raise ConverterError(f"'{data_type}' is not an enum")
 
         if collections.is_array(value):
-            values = value
+            pass
         elif isinstance(value, str):
             value = value.strip()
             values = value.split()
         else:
             values = [value]
-
-        length = len(values)
         for member in cast(Type[Enum], data_type):
             if self.match(value, values, length, member.value, **kwargs):
                 return member
