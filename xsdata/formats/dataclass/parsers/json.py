@@ -254,8 +254,6 @@ class JsonParser(AbstractParser):
             return self.bind_best_dataclass(data, meta.element_types)
 
         assert var.clazz is not None
-
-        subclasses = set(self.context.get_subclasses(var.clazz))
         if subclasses:
             # field annotation is an abstract/base type
             subclasses.add(var.clazz)
