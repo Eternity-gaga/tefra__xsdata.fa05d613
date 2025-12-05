@@ -26,8 +26,13 @@ class MergeAttributes(HandlerInterface):
 
     @classmethod
     def filter_duplicate_attrs(cls, target: Class):
-        attrs = collections.unique_sequence(target.attrs, key="default")
-        target.attrs = attrs
+        """Remove duplicate attributes from an enumeration class."""
+        result: List[Attr] = []
+        for attr in target.attrs:
+            if collections.find(result, attr) == -1:
+                result.append(attr)
+        target.attrs = result
+        ClassUtils.cleanup_class(target)
 
     @classmethod
     def merge_duplicate_attrs(self, target: Class):
