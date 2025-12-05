@@ -216,8 +216,12 @@ class Attr:
         self.local_name = self.name
 
     @property
-    def key(self) -> str:
-        return f"{self.tag}.{self.namespace}.{self.local_name}"
+    @property
+    def key(self) ->str:
+        """Return a unique key for this attribute combining namespace and local name."""
+        if self.namespace:
+            return f"{{{self.namespace}}}{self.local_name}"
+        return self.local_name
 
     @property
     def is_attribute(self) -> bool:
