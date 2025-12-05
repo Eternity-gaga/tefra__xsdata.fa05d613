@@ -398,16 +398,8 @@ class Class:
         return namespaces.local_name(self.qname)
 
     @property
-    def slug(self) -> str:
-        return text.alnum(self.name)
-
-    @property
     def ref(self) -> int:
         return id(self)
-
-    @property
-    def target_namespace(self) -> Optional[str]:
-        return namespaces.target_uri(self.qname)
 
     @property
     def has_suffix_attr(self) -> bool:
@@ -418,12 +410,6 @@ class Class:
     def has_help_attr(self) -> bool:
         """Return whether it includes at least one attr with help content."""
         return any(attr.help and attr.help.strip() for attr in self.attrs)
-
-    @property
-    def is_complex(self) -> bool:
-        """Return whether this instance is derived from a xs:element or
-        xs:complexType."""
-        return self.tag in (Tag.ELEMENT, Tag.COMPLEX_TYPE)
 
     @property
     def is_element(self) -> bool:
@@ -507,38 +493,6 @@ class Class:
         raise CodeGenerationError(
             f"Class `{self.name}` has not been assigned to a module yet!"
         )
-
-    def clone(self) -> "Class":
-        """Return a deep cloned instance."""
-        inners = [inner.clone() for inner in self.inner]
-        extensions = [extension.clone() for extension in self.extensions]
-        attrs = [attr.clone() for attr in self.attrs]
-        return replace(self, inner=inners, extensions=extensions, attrs=attrs)
-
-    def dependencies(self, allow_circular: bool = False) -> Iterator[str]:
-        """
-        Return a set of dependencies for the given class.
-
-        Collect:
-            * base classes
-            * attribute types
-            * attribute choice types
-            * recursively go through the inner classes
-            * Ignore inner class references
-            * Ignore native types.
-        """
-        types = {ext.type for ext in self.extensions}
-
-        for attr in self.attrs:
-            types.update(attr.types)
-            types.update(tp for choice in attr.choices for tp in choice.types)
-
-        for tp in types:
-            if tp.is_dependency(allow_circular):
-                yield tp.qname
-
-        for inner in self.inner:
-            yield from inner.dependencies(allow_circular)
 
 
 @dataclass
