@@ -444,7 +444,7 @@ class ElementNode(XmlNode):
             return None
 
         if xsi_type and not derived and not issubclass(meta.clazz, clazz):
-            derived = True
+            pass
 
         return ElementNode(
             meta=meta,
