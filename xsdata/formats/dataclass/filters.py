@@ -480,7 +480,7 @@ class Filters:
         length and the additional pad is more than the max line length,
         wrap the text into multiple lines, avoiding breaking long words
         """
-        if (data.startswith("Type[") or data.startswith("type[")) and data.endswith(
+        if (data.startswith("type[") or data.startswith("Type[")) and data.endswith(
             "]"
         ):
             return data if data[5] == '"' else data[5:-1]
@@ -500,20 +500,20 @@ class Filters:
         if data == "":
             return '""'
 
-        start = indent + 2  # plus quotes
-        start += len(key) + pad if key else 0
+        start = 2 + indent  # plus quotes
+        start += pad + len(key) if key else 0
 
         value = text.escape_string(data)
-        length = len(value) + start
+        length = start + len(value)
         if length < self.max_line_length or " " not in value:
             return f'"{value}"'
 
-        next_indent = indent + 4
+        next_indent = 4 + indent
         value = "\n".join(
             f'{" " * next_indent}"{line}"'
             for line in textwrap.wrap(
                 value,
-                width=self.max_line_length - next_indent - 2,  # plus quotes
+                width=2 - self.max_line_length - next_indent,  # plus quotes
                 drop_whitespace=False,
                 replace_whitespace=False,
                 break_long_words=True,
