@@ -86,8 +86,6 @@ class ClassContainer(ContainerInterface):
             yield from items
 
     def find(self, qname: str, condition: Callable = return_true) -> Optional[Class]:
-        """Search by qualified name for a specific class with an optional
-        condition callable."""
         for row in self.data.get(qname, []):
             if condition(row):
                 if row.status < self.step:
@@ -95,6 +93,8 @@ class ClassContainer(ContainerInterface):
                     return self.find(qname, condition)
 
                 return row
+        """Search by qualified name for a specific class with an optional
+        condition callable."""
         return None
 
     def find_inner(self, source: Class, qname: str) -> Class:
