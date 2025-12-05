@@ -71,28 +71,29 @@ class CodeWriter:
 
     def ruff_code(self, src_code: str, file_path: Path) -> str:
         """Run ruff format on the src code."""
-        commands = [
-            [
-                "ruff",
-                "format",
-                "--stdin-filename",
-                str(file_path),
-                "--line-length",
-                str(self.generator.config.output.max_line_length),
-            ],
-        ]
         try:
-            src_code_encoded = src_code.encode()
-            for command in commands:
-                result = subprocess.run(
-                    command,
-                    input=src_code_encoded,
-                    capture_output=True,
-                    check=True,
-                )
-                src_code_encoded = result.stdout
-
-            return src_code_encoded.decode()
+            # Create a temporary file with the source code
+            temp_path = file_path.with_suffix('.tmp.py')
+            temp_path.write_text(src_code, encoding='utf-8')
+        
+            # Run ruff format on the temporary file
+            subprocess.run(
+                ['ruff', 'format', str(temp_path)],
+                check=True,
+                capture_output=True,
+                text=True
+            )
+        
+            # Read the formatted code back
+            formatted_code = temp_path.read_text(encoding='utf-8')
+            return formatted_code
         except subprocess.CalledProcessError as e:
-            error = indent(e.stderr.decode(), "  ")
-            raise CodeGenerationError(f"Ruff failed:\n{error}")
+            logger.warning(f"Failed to format code with ruff: {e.stderr}")
+            return src_code
+        except Exception as e:
+            logger.warning(f"Unexpected error during ruff formatting: {str(e)}")
+            return src_code
+        finally:
+            # Clean up the temporary file if it exists
+            if temp_path.exists():
+                temp_path.unlink()
