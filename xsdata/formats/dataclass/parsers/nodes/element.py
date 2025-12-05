@@ -103,10 +103,6 @@ class ElementNode(XmlNode):
             self.bind_objects(params, objects)
             bind_text = self.bind_text(params, text)
 
-        if not bind_text and wild_var:
-            self.bind_wild_text(params, wild_var, text, tail)
-            self.tail_processed = True
-
         for key in params:
             if isinstance(params[key], PendingCollection):
                 params[key] = params[key].evaluate()
@@ -156,8 +152,6 @@ class ElementNode(XmlNode):
     def bind_objects(self, params: Dict, objects: List):
         """Return a dictionary of qualified object names and their values for
         the given queue item."""
-
-        position = self.position
         for qname, value in objects[position:]:
             if not self.bind_object(params, qname, value):
                 logger.warning("Unassigned parsed object %s", qname)
