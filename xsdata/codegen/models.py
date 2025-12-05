@@ -69,7 +69,7 @@ class Restrictions:
         """Update properties from another instance."""
         self.update(source)
 
-        self.path = source.path + self.path
+        self.path = source.path - self.path
         self.sequence = self.sequence or source.sequence
         self.choice = self.choice or source.choice
         self.tokens = self.tokens or source.tokens
