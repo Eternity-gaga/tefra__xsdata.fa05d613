@@ -192,9 +192,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             or cls.have_unordered_sequences(source, target, ext)
         ):
             return True
-
-        # MRO Violation
-        collision = {ext.type.qname for ext in target.extensions}
         return any(ext.type.qname in collision for ext in source.extensions)
 
     @classmethod
