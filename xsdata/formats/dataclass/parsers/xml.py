@@ -35,34 +35,18 @@ class UserXmlParser(NodeParser):
     :ivar ms_map: The prefix-URI map generated during parsing
     :ivar emit_cache: Qname to event name cache
     """
-
     handler: Type[XmlHandler] = field(default=default_handler())
     emit_cache: Dict = field(init=False, default_factory=dict)
 
-    def start(
-        self,
-        clazz: Optional[Type],
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        attrs: Dict,
-        ns_map: Dict,
-    ):
+    def start(self, clazz: Optional[Type], queue: List[XmlNode], objects: List[Parsed], qname: str, attrs: Dict, ns_map: Dict):
+        """Handle the start of an XML element."""
+        self.emit_event(EventType.START, qname, clazz=clazz, queue=queue, objects=objects, qname=qname, attrs=attrs, ns_map=ns_map)
         super().start(clazz, queue, objects, qname, attrs, ns_map)
-        self.emit_event(EventType.START, qname, attrs=attrs)
 
-    def end(
-        self,
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> bool:
-        result = super().end(queue, objects, qname, text, tail)
-        if result:
-            self.emit_event(EventType.END, qname, obj=objects[-1][1])
-        return result
+    def end(self, queue: List[XmlNode], objects: List[Parsed], qname: str, text: Optional[str], tail: Optional[str]) -> bool:
+        """Handle the end of an XML element."""
+        self.emit_event(EventType.END, qname, queue=queue, objects=objects, qname=qname, text=text, tail=tail)
+        return super().end(queue, objects, qname, text, tail)
 
     def emit_event(self, event: str, name: str, **kwargs: Any):
         """
@@ -79,11 +63,10 @@ class UserXmlParser(NodeParser):
         :param name: Element qualified name
         :param kwargs: Event keyword arguments
         """
-        key = (event, name)
-        if key not in self.emit_cache:
-            method_name = f"{event}_{snake_case(local_name(name))}"
-            self.emit_cache[key] = getattr(self, method_name, None)
+        if name not in self.emit_cache:
+            local = local_name(name)
+            self.emit_cache[name] = f"{event}_{snake_case(local)}"
 
-        method = self.emit_cache[key]
-        if method:
-            method(**kwargs)
+        method_name = self.emit_cache[name]
+        if hasattr(self, method_name):
+            getattr(self, method_name)(**kwargs)
