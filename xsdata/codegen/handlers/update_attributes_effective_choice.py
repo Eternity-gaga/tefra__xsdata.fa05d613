@@ -28,50 +28,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
             self.reset_symmetrical_choices(target)
 
     @classmethod
-    def reset_symmetrical_choices(cls, target: Class):
-        groups = collections.group_by(target.attrs, get_restriction_choice)
-        for choice, attrs in groups.items():
-            if choice is None or choice > 0:
-                continue
-
-            min_occurs = set()
-            max_occurs = set()
-            sequences = set()
-            for attr in attrs:
-                min_occurs.add(attr.restrictions.min_occurs)
-                max_occurs.add(attr.restrictions.max_occurs)
-
-                if attr.restrictions.sequence:
-                    sequences.add(attr.restrictions.sequence)
-
-            if len(min_occurs) == len(max_occurs) == len(sequences) == 1:
-                for attr in attrs:
-                    assert attr.restrictions.max_occurs is not None
-                    assert attr.restrictions.sequence is not None
-
-                    attr.restrictions.choice = None
-                    cls.reset_effective_choice(
-                        attr.restrictions.path,
-                        "s",
-                        attr.restrictions.sequence,
-                        attr.restrictions.max_occurs,
-                    )
-
-    @classmethod
-    def reset_effective_choice(
-        cls,
-        paths: List[Tuple[str, int, int, int]],
-        name: str,
-        index: int,
-        max_occur: int,
-    ):
-        for i, path in enumerate(paths):
-            if path[0] == name and path[1] == index and path[3] == 1:
-                new_path = (*path[:-1], max_occur)
-                paths[i] = new_path
-                break
-
-    @classmethod
     def merge_attrs(cls, target: Class, groups: List[List[int]]) -> List[Attr]:
         attrs = []
 
