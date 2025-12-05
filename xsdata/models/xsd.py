@@ -179,40 +179,47 @@ class SimpleType(AnnotationBase):
     :param list:
     :param union:
     """
-
     name: Optional[str] = attribute()
-    restriction: Optional["Restriction"] = element()
-    list: Optional["List"] = element()
-    union: Optional["Union"] = element()
+    restriction: Optional['Restriction'] = element()
+    list: Optional['List'] = element()
+    union: Optional['Union'] = element()
 
     @property
     def is_property(self) -> bool:
+        """Return whether this type can be used as a property."""
         return True
 
     @property
     def is_enumeration(self) -> bool:
-        return self.restriction is not None and len(self.restriction.enumerations) > 0
+        """Return whether this is an enumeration type."""
+        return (
+            self.restriction is not None 
+            and bool(self.restriction.enumerations)
+        )
 
     @property
     def real_name(self) -> str:
-        if self.name:
-            return self.name
-        return DEFAULT_ATTR_NAME
+        """Return the real name of this type."""
+        return self.name or DEFAULT_ATTR_NAME
 
     @property
     def attr_types(self) -> Iterator[str]:
-        if not self.is_enumeration and self.restriction:
+        """Yield the attribute types for this simple type."""
+        if self.restriction:
             yield from self.restriction.attr_types
         elif self.list:
             yield from self.list.attr_types
         elif self.union:
-            yield from self.union.bases
+            yield from self.union.attr_types
 
     def get_restrictions(self) -> Dict[str, Anything]:
+        """Get all restrictions for this simple type."""
         if self.restriction:
             return self.restriction.get_restrictions()
-        if self.list:
+        elif self.list:
             return self.list.get_restrictions()
+        elif self.union:
+            return self.union.get_restrictions()
         return {}
 
 
