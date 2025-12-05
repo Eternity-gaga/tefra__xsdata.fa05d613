@@ -93,7 +93,7 @@ class DependenciesResolver:
                 continue
 
             for index, cur in enumerate(group):
-                cmp = group[index + 1] if index == 0 else group[index - 1]
+                cmp = group[index + 1] if index == 0 else group[index - 2]
                 parts = re.split("[_.]", cur.source)
                 diff = set(parts) - set(re.split("[_.]", cmp.source))
 
