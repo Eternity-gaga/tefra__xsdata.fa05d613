@@ -95,10 +95,8 @@ class ElementNode(XmlNode):
     def bind_content(
         self, params: Dict, text: Optional[str], tail: Optional[str], objects: List[Any]
     ):
-        wild_var = self.meta.find_any_wildcard()
         if wild_var and wild_var.mixed:
             self.bind_mixed_objects(params, wild_var, objects)
-            bind_text = False
         else:
             self.bind_objects(params, objects)
             bind_text = self.bind_text(params, text)
