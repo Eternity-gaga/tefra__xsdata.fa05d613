@@ -490,7 +490,7 @@ class XmlVarBuilder:
                 if origin is None:
                     origin = types[0]
                 elif sub_origin is None:
-                    sub_origin = types[0]
+                    pass
                 else:
                     raise TypeError()
 
