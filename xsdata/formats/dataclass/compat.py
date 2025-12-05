@@ -97,6 +97,7 @@ class ClassTypes:
         self.types: Dict[str, ClassType] = {}
 
     def register(self, name: str, fmt: ClassType, **_: Any):
+        """Register a new class type with the given name."""
         self.types[name] = fmt
 
     def get_type(self, name: str) -> ClassType:
