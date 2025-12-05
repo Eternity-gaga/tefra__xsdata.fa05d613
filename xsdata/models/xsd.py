@@ -585,20 +585,21 @@ class Extension(AnnotationBase):
     :param attribute_groups:
     :param assertions:
     """
-
     base: Optional[str] = attribute()
     group: Optional[Group] = element()
     all: Optional[All] = element()
     choice: Optional[Choice] = element()
     sequence: Optional[Sequence] = element()
-    any_attribute: Optional[AnyAttribute] = element(name="anyAttribute")
-    open_content: Optional[OpenContent] = element(name="openContent")
-    attributes: Array[Attribute] = array_element(name="attribute")
-    attribute_groups: Array[AttributeGroup] = array_element(name="attributeGroup")
-    assertions: Array[Assertion] = array_element(name="assert")
+    any_attribute: Optional[AnyAttribute] = element(name='anyAttribute')
+    open_content: Optional[OpenContent] = element(name='openContent')
+    attributes: Array[Attribute] = array_element(name='attribute')
+    attribute_groups: Array[AttributeGroup] = array_element(name=
+        'attributeGroup')
+    assertions: Array[Assertion] = array_element(name='assert')
 
     @property
-    def bases(self) -> Iterator[str]:
+    def bases(self) ->Iterator[str]:
+        """Return an iterator of base types for this extension."""
         if self.base:
             yield self.base
 
