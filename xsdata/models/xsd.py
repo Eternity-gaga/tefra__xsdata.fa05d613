@@ -407,7 +407,8 @@ class Any(AnnotationBase):
         return f"@{clean_ns}_element"
 
     @property
-    def raw_namespace(self) -> Optional[str]:
+    def raw_namespace(self) ->Optional[str]:
+        """TODO: Implement this function"""
         return self.namespace
 
     @property
