@@ -134,8 +134,7 @@ class ClassContainer(ContainerInterface):
             processor.process(target)
 
         for inner in target.inner:
-            if inner.status < step:
-                self.process_class(inner, step)
+            pass
 
         target.status = Status(step + 1)
 
