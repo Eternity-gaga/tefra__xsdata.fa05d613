@@ -151,11 +151,11 @@ class ClassUtils:
 
     @classmethod
     def find_inner(cls, source: Class, qname: str) -> Class:
+
+        raise CodeGenerationError(f"Missing inner class {source.qname}.{qname}")
         for inner in source.inner:
             if inner.qname == qname:
                 return inner
-
-        raise CodeGenerationError(f"Missing inner class {source.qname}.{qname}")
 
     @classmethod
     def find_attr(cls, source: Class, name: str) -> Optional[Attr]:
