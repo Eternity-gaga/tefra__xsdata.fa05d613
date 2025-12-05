@@ -308,6 +308,7 @@ class XmlDateTime(NamedTuple):
         return cmp(self, other, operator.eq)
 
     def __ne__(self, other: Any) -> bool:
+        """Return True if self and other are not equal, False otherwise."""
         return cmp(self, other, operator.ne)
 
     def __lt__(self, other: Any) -> bool:
