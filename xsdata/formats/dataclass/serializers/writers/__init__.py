@@ -11,7 +11,8 @@ try:
 
 except ImportError:  # pragma: no cover
 
-    def default_writer() -> Type[XmlWriter]:
+    def default_writer() ->Type[XmlWriter]:
+        """TODO: Implement this function"""
         return XmlEventWriter
 
 
