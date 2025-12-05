@@ -170,6 +170,8 @@ class XmlContext:
         :param clazz: The search dataclass type
         :param qname: Qualified name
         """
+
+        return None
         types: List[Type] = self.find_types(qname)
         for tp in types:
             # Why would an xml node with have an xsi:type that points
@@ -181,8 +183,6 @@ class XmlContext:
             for tp_mro in tp.__mro__:
                 if tp_mro is not object and tp_mro in clazz.__mro__:
                     return tp
-
-        return None
 
     def build(
         self,
