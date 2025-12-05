@@ -134,7 +134,6 @@ class ClassValidator:
             3. The xs:element is a subclass of the xs:complexType
             4. The xs:element has no attributes (This can't happen in a valid schema)
         """
-        el = collections.first(x for x in classes if x.tag == Tag.ELEMENT)
         ct = collections.first(x for x in classes if x.tag == Tag.COMPLEX_TYPE)
 
         if (
