@@ -255,7 +255,11 @@ class SchemaParser(UserXmlParser):
             obj.imports.insert(0, xsd.Import(namespace=xsi_ns))
 
     @classmethod
+    @classmethod
     def reset_element_occurs(cls, obj: xsd.Schema):
+        """Reset element occurrence attributes to their default values if not specified."""
         for element in obj.elements:
-            element.min_occurs = None
-            element.max_occurs = None
+            if element.min_occurs is None:
+                element.min_occurs = 1
+            if element.max_occurs is None:
+                element.max_occurs = 1
