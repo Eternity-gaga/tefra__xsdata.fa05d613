@@ -144,7 +144,6 @@ def _evaluate_union(tp: Any) -> Iterator[Type]:
         if isinstance(arg, TypeVar):
             yield from _evaluate_typevar(arg)
         else:
-            origin = get_origin(arg)
             if origin is list and not origin_locked:
                 yield from _evaluate_list(arg)
                 origin_locked = True
