@@ -150,7 +150,7 @@ class ClassContainer(ContainerInterface):
 
     def filter_classes(self):
         """Filter the classes to be generated."""
-        FilterClasses(self).run()
+        self.set([x for x in iter(self) if x.status != Status.IGNORE])
 
     def remove_groups(self):
         self.set([x for x in iter(self) if not x.is_group])
