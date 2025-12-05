@@ -112,47 +112,24 @@ class DefinitionsMapper:
         )
 
     @classmethod
-    def map_binding_operation_messages(
-        cls,
-        definitions: Definitions,
-        operation: BindingOperation,
-        port_type_operation: PortTypeOperation,
-        name: str,
-        style: str,
-        namespace: Optional[str],
-    ) -> Iterator[Class]:
+    def map_binding_operation_messages(cls, definitions: Definitions, operation:
+        BindingOperation, port_type_operation: PortTypeOperation, name: str,
+        style: str, namespace: Optional[str]) ->Iterator[Class]:
         """Step 5: Map the BindingOperation messages to classes."""
-
-        messages: List[Tuple[str, BindingMessage, PortTypeMessage, Optional[str]]] = []
-
-        if operation.input:
-            messages.append(
-                ("input", operation.input, port_type_operation.input, operation.name)
-            )
-
-        if operation.output:
-            messages.append(
-                ("output", operation.output, port_type_operation.output, None)
-            )
-
-        for suffix, binding_message, port_type_message, operation_name in messages:
-            if style == "rpc":
+        for binding_message, port_type_message in operation.messages(port_type_operation):
+            if binding_message.is_soap_envelope():
+                class_name = f"{name}_{binding_message.type}"
+                yield cls.build_envelope_class(
+                    definitions,
+                    binding_message,
+                    port_type_message,
+                    class_name,
+                    style,
+                    namespace,
+                    operation.name if style == "rpc" else None,
+                )
+            else:
                 yield cls.build_message_class(definitions, port_type_message)
-
-            target = cls.build_envelope_class(
-                definitions,
-                binding_message,
-                port_type_message,
-                f"{name}_{suffix}",
-                style,
-                namespace,
-                operation_name,
-            )
-
-            if suffix == "output":
-                cls.build_envelope_fault(definitions, port_type_operation, target)
-
-            yield target
 
     @classmethod
     def build_envelope_fault(
@@ -256,9 +233,8 @@ class DefinitionsMapper:
         )
 
     @classmethod
-    def build_inner_class(
-        cls, target: Class, name: str, namespace: Optional[str] = None
-    ) -> Class:
+    def build_inner_class(cls, target: Class, name: str, namespace: Optional[
+        str]=None) ->Class:
         """
         Build or retrieve an inner class for the given target class by the
         given name.
@@ -266,18 +242,29 @@ class DefinitionsMapper:
         This helper will also create a forward reference attribute for
         the parent class.
         """
-        inner = collections.first(inner for inner in target.inner if inner.name == name)
-        if not inner:
-            inner = Class(
-                qname=namespaces.build_qname(target.target_namespace, name),
-                tag=Tag.BINDING_MESSAGE,
-                location=target.location,
-                ns_map=target.ns_map.copy(),
-            )
-            attr = cls.build_attr(name, inner.qname, forward=True, namespace=namespace)
+        # Check if inner class already exists
+        for inner in target.inner:
+            if inner.name == name:
+                return inner
 
-            target.inner.append(inner)
-            target.attrs.append(attr)
+        # Create new inner class
+        inner = Class(
+            name=name,
+            namespace=namespace,
+            status=Status.FLATTENED,
+        )
+
+        # Add to target's inner classes
+        target.inner.append(inner)
+
+        # Create forward reference attribute in parent
+        attr = cls.build_attr(
+            name=name,
+            qname=name,
+            forward=True,
+            namespace=namespace,
+        )
+        target.attrs.append(attr)
 
         return inner
 
