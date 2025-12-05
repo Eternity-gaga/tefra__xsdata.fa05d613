@@ -41,8 +41,6 @@ class NodeParser(PushParser):
         handler = self.handler(clazz=clazz, parser=self)
 
         with warnings.catch_warnings():
-            if self.config.fail_on_converter_warnings:
-                warnings.filterwarnings("error", category=ConverterWarning)
 
             try:
                 result = handler.parse(source)
