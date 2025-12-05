@@ -69,11 +69,7 @@ class XmlMetaBuilder:
             meta.element_name_generator,
             meta.attribute_name_generator,
         )
-
-        attributes = {}
         elements: Dict[str, List[XmlVar]] = defaultdict(list)
-        choices = []
-        any_attributes = []
         wildcards = []
         wrappers: Dict[str, List[XmlVar]] = defaultdict(list)
         text = None
