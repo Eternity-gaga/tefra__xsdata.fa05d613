@@ -46,17 +46,6 @@ class ClassUtils:
                 target.inner.remove(inner)
 
     @classmethod
-    def is_orphan_inner(cls, target: Class, inner: Class) -> bool:
-        """Check if there is at least once valid attr reference to the given
-        inner class."""
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == inner.qname:
-                    return False
-
-        return True
-
-    @classmethod
     def copy_attributes(cls, source: Class, target: Class, extension: Extension):
         """
         Copy the attributes and inner classes from the source class to the
@@ -84,21 +73,6 @@ class ClassUtils:
             index += 1
 
     @classmethod
-    def copy_group_attributes(cls, source: Class, target: Class, attr: Attr):
-        """Copy the attributes and inner classes from the source class to the
-        target class and remove the group attribute that links the two classes
-        together."""
-        index = target.attrs.index(attr)
-        target.attrs.pop(index)
-
-        for source_attr in source.attrs:
-            clone = cls.clone_attribute(source_attr, attr.restrictions)
-            target.attrs.insert(index, clone)
-            index += 1
-
-            cls.copy_inner_classes(source, target, clone)
-
-    @classmethod
     def copy_extensions(cls, source: Class, target: Class, extension: Extension):
         """Copy the extensions from the source class to the target class and
         merge the restrictions from the extension that linked the two classes
@@ -107,21 +81,6 @@ class ClassUtils:
             clone = ext.clone()
             clone.restrictions.merge(extension.restrictions)
             target.extensions.append(clone)
-
-    @classmethod
-    def clone_attribute(cls, attr: Attr, restrictions: Restrictions) -> Attr:
-        """Clone the given attribute and merge its restrictions with the given
-        instance."""
-        clone = attr.clone()
-        clone.restrictions.merge(restrictions)
-        return clone
-
-    @classmethod
-    def copy_inner_classes(cls, source: Class, target: Class, attr: Attr):
-        """Iterate all attr types and copy any inner classes from source to the
-        target class."""
-        for attr_type in attr.types:
-            cls.copy_inner_class(source, target, attr, attr_type)
 
     @classmethod
     def copy_inner_class(
@@ -240,23 +199,6 @@ class ClassUtils:
         return attrs
 
     @classmethod
-    def merge_attributes(cls, target: Attr, source: Attr):
-        target.types.extend(tp for tp in source.types if tp not in target.types)
-
-        target.restrictions.min_occurs = min(
-            target.restrictions.min_occurs or 0,
-            source.restrictions.min_occurs or 0,
-        )
-
-        target.restrictions.max_occurs = max(
-            target.restrictions.max_occurs or 1,
-            source.restrictions.max_occurs or 1,
-        )
-
-        if source.restrictions.sequence is not None:
-            target.restrictions.sequence = source.restrictions.sequence
-
-    @classmethod
     def rename_attribute_by_preference(cls, a: Attr, b: Attr):
         """
         Decide and rename one of the two given attributes.
@@ -276,15 +218,6 @@ class ClassUtils:
         else:
             change = b if b.is_attribute else a
             change.name = f"{change.name}_{change.tag}"
-
-    @classmethod
-    def rename_attributes_by_index(cls, attrs: List[Attr], rename: List[Attr]):
-        """Append the next available index number to all the rename attributes
-        names."""
-        for index in range(1, len(rename)):
-            reserved = set(map(get_slug, attrs))
-            name = rename[index].name
-            rename[index].name = cls.unique_name(name, reserved)
 
     @classmethod
     def unique_name(cls, name: str, reserved: Set[str]) -> str:
