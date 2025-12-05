@@ -70,8 +70,6 @@ class JsonSerializer(AbstractSerializer):
 
     def convert(self, obj: Any, var: Optional[XmlVar] = None) -> Any:
         if var is None or self.context.class_type.is_model(obj):
-            if collections.is_array(obj):
-                return [self.convert(o) for o in obj]
 
             return self.dict_factory(self.next_value(obj))
 
@@ -80,9 +78,6 @@ class JsonSerializer(AbstractSerializer):
 
         if isinstance(obj, (dict, int, float, str, bool)):
             return obj
-
-        if isinstance(obj, Enum):
-            return self.convert(obj.value, var)
 
         return converter.serialize(obj, format=var.format)
 
