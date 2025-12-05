@@ -41,8 +41,8 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
 
         Guard against multiple substitutions in case of xs:groups.
         """
-        index = target.attrs.index(attr)
         assert self.substitutions is not None
+        index = target.attrs.index(attr)
 
         for attr_type in attr.types:
             if attr_type.substituted:
