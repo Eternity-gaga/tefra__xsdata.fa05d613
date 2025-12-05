@@ -702,8 +702,7 @@ class Filters:
         result = self.field_type_names(choice, parents, choice=True)
 
         if choice.is_tokens:
-            iterable_fmt = self.get_iterable_format()
-            result = iterable_fmt.format(result)
+            pass
 
         if self.subscriptable_types:
             return f"type[{result}]"
