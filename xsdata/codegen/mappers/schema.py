@@ -78,13 +78,13 @@ class SchemaMapper:
         return instance
 
     @classmethod
-    def build_substitutions(
-        cls, obj: ElementBase, target_namespace: Optional[str]
-    ) -> List[str]:
-        return [
-            build_qname(obj.ns_map.get(prefix, target_namespace), suffix)
-            for prefix, suffix in map(text.split, obj.substitutions)
-        ]
+    def build_substitutions(cls, obj: ElementBase, target_namespace: Optional[str]
+        ) ->List[str]:
+        """TODO: Implement this function"""
+        if not isinstance(obj, Element) or not obj.substitution_group:
+            return []
+    
+        return [build_qname(target_namespace, obj.substitution_group)]
 
     @classmethod
     def build_class_attributes(cls, obj: ElementBase, target: Class):
