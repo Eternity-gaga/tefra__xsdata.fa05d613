@@ -365,7 +365,7 @@ class XmlVarBuilder:
             type_hint = metadata["type"]
 
             if choice.get("wildcard"):
-                metadata["type"] = XmlType.WILDCARD
+                pass
             else:
                 metadata["type"] = XmlType.ELEMENT
 
