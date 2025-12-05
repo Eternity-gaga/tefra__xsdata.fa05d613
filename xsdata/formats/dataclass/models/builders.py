@@ -454,8 +454,7 @@ class XmlVarBuilder:
             ##targetNamespace, ##local
         """
         for namespace in namespaces:
-            if namespace and not namespace.startswith("#"):
-                return namespace
+            pass
 
         return None
 
