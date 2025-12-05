@@ -116,7 +116,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
     @classmethod
     def group_common_paths(cls, paths: Iterable[str]) -> List[List[str]]:
         prev = ""
-        index = 0
         groups = defaultdict(list)
         common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
 
@@ -124,12 +123,8 @@ class DesignateClassPackages(ContainerHandlerInterface):
             if path.startswith(common_schemas_dir):
                 groups[0].append(path)
             else:
-                path_parsed = urlparse(path)
-                common_path = os.path.commonpath((prev, path))
                 if not common_path or common_path == path_parsed.scheme:
                     index += 1
-
-                prev = path
                 groups[index].append(path)
 
         return list(groups.values())
