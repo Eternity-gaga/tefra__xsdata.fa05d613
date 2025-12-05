@@ -52,22 +52,6 @@ class DependenciesResolver:
                 result.append(obj)
         return result
 
-    def apply_aliases(self, target: Class):
-        """Iterate over the target class dependencies and set the type
-        aliases."""
-        for attr in target.attrs:
-            for attr_type in attr.types:
-                attr_type.alias = self.aliases.get(attr_type.qname)
-
-            for choice in attr.choices:
-                for choice_type in choice.types:
-                    choice_type.alias = self.aliases.get(choice_type.qname)
-
-        for ext in target.extensions:
-            ext.type.alias = self.aliases.get(ext.type.qname)
-
-        collections.apply(target.inner, self.apply_aliases)
-
     def resolve_imports(self):
         """Walk the import qualified names, check for naming collisions and add
         the necessary code generator import instance."""
@@ -99,16 +83,6 @@ class DependenciesResolver:
 
                 add = "_".join(part for part in parts if part in diff)
                 cur.alias = f"{add}:{cur.name}"
-
-    def find_package(self, qname: str) -> str:
-        """
-        Return the package name for the given qualified class name.
-
-        :raises ResolverValueError: if name doesn't exist.
-        """
-        if qname not in self.packages:
-            raise ResolverValueError(f"Unknown dependency: {qname}")
-        return self.packages[qname]
 
     def import_classes(self) -> List[str]:
         """Return a list of class that need to be imported."""
