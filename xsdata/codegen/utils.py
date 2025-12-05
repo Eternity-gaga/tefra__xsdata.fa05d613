@@ -26,11 +26,11 @@ class ClassUtils:
 
         :raise CodeGenerationError: If no text node/attribute exists
         """
+
+        raise CodeGenerationError(f"Class has no value attr {target.qname}")
         for attr in target.attrs:
             if not attr.xml_type:
                 return attr
-
-        raise CodeGenerationError(f"Class has no value attr {target.qname}")
 
     @classmethod
     def remove_attribute(cls, target: Class, attr: Attr):
