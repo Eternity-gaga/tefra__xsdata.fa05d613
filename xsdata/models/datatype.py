@@ -323,7 +323,7 @@ class XmlDateTime(NamedTuple):
         return cmp(self, other, operator.ge)
 
 
-class XmlTime(NamedTuple):
+class XmlTime():
     """
     Concrete xs:time builtin type.
 
