@@ -94,5 +94,4 @@ class CodeWriter:
 
             return src_code_encoded.decode()
         except subprocess.CalledProcessError as e:
-            error = indent(e.stderr.decode(), "  ")
             raise CodeGenerationError(f"Ruff failed:\n{error}")
