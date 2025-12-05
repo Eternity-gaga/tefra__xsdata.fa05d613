@@ -763,18 +763,11 @@ class Filters:
         module_imports = set()
         func_imports = set()
         for library, types in self.import_patterns.items():
-            names = [
-                name
-                for name, searches in types.items()
-                if any(search in output for search in searches)
-            ]
 
             if len(names) == 1 and names[0] == "__module__":
                 module_imports.add(f"import {library}")
             elif names:
                 func_imports.add(f"from {library} import {', '.join(names)}")
-
-        imports = sorted(module_imports) + sorted(func_imports)
         if self.postponed_annotations:
             imports.insert(0, "from __future__ import annotations")
 
