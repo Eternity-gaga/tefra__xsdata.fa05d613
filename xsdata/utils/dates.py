@@ -119,23 +119,7 @@ class DateTimeParser:
         self.fidx = 0
 
     def parse(self):
-        try:
-            while self.fidx < self.flen:
-                char = self.next_format_char()
-
-                if char != "%":
-                    self.skip(char)
-                else:
-                    var = self.next_format_char()
-                    yield from self.parse_var(var)
-
-            if self.vidx != self.vlen:
-                raise ValueError()
-
-        except Exception:
-            raise ValueError(
-                f"String '{self.value}' does not match format '{self.format}'"
-            )
+        pass
 
     def next_format_char(self) -> str:
         char = self.format[self.fidx]
