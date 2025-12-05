@@ -88,13 +88,28 @@ class Downloader:
     def adjust_imports(self, path: Path, content: str) -> str:
         """Try to adjust the import locations for external locations that are
         not relative to the first requested uri."""
-        matches = re.findall(r"ocation=\"(.*)\"", content)
-        for match in matches:
-            if isinstance(self.downloaded.get(match), Path):
-                location = os.path.relpath(self.downloaded[match], path)
-                replace = str(location).replace("\\", "/")
-                content = content.replace(f'ocation="{match}"', f'ocation="{replace}"')
-
+        def replacer(match):
+            import_type = match.group(1)
+            old_location = match.group(2)
+        
+            if not old_location or old_location.startswith(('http://', 'https://', 'ftp://')):
+                return match.group(0)
+            
+            try:
+                abs_path = (path / old_location).resolve()
+                for uri, file_path in self.downloaded.items():
+                    if file_path and file_path.resolve() == abs_path:
+                        rel_path = os.path.relpath(file_path, path)
+                        return f'{import_type}="{rel_path}"'
+            except (ValueError, RuntimeError):
+                pass
+            
+            return match.group(0)
+    
+        # Handle both schemaLocation and location attributes
+        pattern = r'(<\w+:?import\s[^>]*?(?:schemaLocation|location)\s*=\s*["\'])([^"\']*)(["\'])'
+        content = re.sub(pattern, replacer, content, flags=re.IGNORECASE)
+    
         return content
 
     def write_file(self, uri: str, location: Optional[str], content: str):
