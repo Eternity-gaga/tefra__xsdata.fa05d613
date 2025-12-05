@@ -840,8 +840,6 @@ class Restriction(AnnotationBase):
 
     def get_restrictions(self) -> Dict[str, Anything]:
         restrictions = {}
-        if self.simple_type:
-            restrictions.update(self.simple_type.get_restrictions())
 
         keys = (
             "min_exclusive",
