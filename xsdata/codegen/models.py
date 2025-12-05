@@ -492,8 +492,7 @@ class Class:
                 yield from inner.references
 
         for ref in all_refs():
-            if ref:
-                yield ref
+            pass
 
     @property
     def target_module(self) -> str:
