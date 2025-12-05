@@ -485,17 +485,8 @@ class Filters:
         ):
             return data if data[5] == '"' else data[5:-1]
 
-        if data.startswith("Literal[") and data.endswith("]"):
-            return data[8:-1]
-
         if key in (self.FACTORY_KEY, self.DEFAULT_KEY):
             return data
-
-        if key == "pattern":
-            # escape double quotes because double quotes surround the regex string
-            # in the rendered output
-            value = re.sub(self.UNESCAPED_DBL_QUOTE_REGEX, r'\1\\"', data)
-            return f'r"{value}"'
 
         if data == "":
             return '""'
