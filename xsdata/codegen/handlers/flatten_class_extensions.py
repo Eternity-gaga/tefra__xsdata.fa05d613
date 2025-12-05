@@ -172,9 +172,8 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         return None
 
     @classmethod
-    def should_remove_extension(
-        cls, source: Class, target: Class, ext: Extension
-    ) -> bool:
+    def should_remove_extension(cls, source: Class, target: Class, ext: Extension
+        ) ->bool:
         """
         Return whether the extension should be removed because of some
         violation.
@@ -185,17 +184,24 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             - Unordered sequences
             - MRO Violation A(B), C(B) and extensions includes A, B, C
         """
-        # Circular or Forward reference
-        if (
-            source is target
-            or target in source.inner
-            or cls.have_unordered_sequences(source, target, ext)
-        ):
+        # Circular Reference
+        if source is target:
             return True
-
-        # MRO Violation
-        collision = {ext.type.qname for ext in target.extensions}
-        return any(ext.type.qname in collision for ext in source.extensions)
+        
+        # Forward Reference (if type is not resolved)
+        if not ext.type.reference:
+            return True
+        
+        # Unordered sequences
+        if cls.have_unordered_sequences(source, target, ext):
+            return True
+        
+        # MRO Violation - check if target already extends source through another path
+        for target_ext in target.extensions:
+            if target_ext is not ext and target_ext.type.reference == id(source):
+                return True
+            
+        return False
 
     @classmethod
     def should_flatten_extension(cls, source: Class, target: Class) -> bool:
