@@ -537,7 +537,7 @@ class Filters:
         )
 
     @classmethod
-    def clean_docstring(cls, string: Optional[str], escape: bool = True) -> str:
+    def clean_docstring(cls, string: Optional[str], escape: bool=True) ->str:
         """
         Prepare string for docstring generation.
 
@@ -549,16 +549,20 @@ class Filters:
         :param escape: skip backslashes escape, if string is going to
             pass through formatting.
         """
-        if not string:
+        if string is None:
             return ""
-
-        def _clean(txt: str) -> str:
-            if escape:
-                txt = txt.replace("\\", "\\\\")
-
-            return txt.replace('"""', "'''").strip()
-
-        return "\n".join(_clean(line) for line in string.splitlines() if line.strip())
+    
+        # Strip whitespace from each line
+        cleaned = "\n".join(line.strip() for line in string.splitlines())
+    
+        # Replace triple double quotes with single quotes
+        cleaned = cleaned.replace('"""', "'''")
+    
+        # Escape backslashes if needed
+        if escape:
+            cleaned = cleaned.replace("\\", "\\\\")
+    
+        return cleaned
 
     def format_docstring(self, doc_string: str, level: int) -> str:
         """Format doc strings."""
