@@ -46,7 +46,10 @@ class ExtensibleElement(WsdlElement):
 
     @property
     def extended_elements(self) -> Iterator[AnyElement]:
-        yield from (ext for ext in self.extended if isinstance(ext, AnyElement))
+        """TODO: Implement this function"""
+        for item in self.extended:
+            if isinstance(item, AnyElement):
+                yield item
 
 
 @dataclass
