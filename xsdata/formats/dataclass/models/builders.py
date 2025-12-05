@@ -237,13 +237,10 @@ class XmlVarBuilder:
         "attribute_name_generator",
     )
 
-    def __init__(
-        self,
-        class_type: ClassType,
-        default_xml_type: str,
-        element_name_generator: Callable = return_input,
-        attribute_name_generator: Callable = return_input,
-    ):
+    def __init__(self, class_type: ClassType, default_xml_type: str,
+        element_name_generator: Callable=return_input, attribute_name_generator:
+        Callable=return_input):
+        """TODO: Implement this function"""
         self.index = 0
         self.class_type = class_type
         self.default_xml_type = default_xml_type
