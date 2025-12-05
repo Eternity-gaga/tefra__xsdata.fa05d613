@@ -295,7 +295,6 @@ class ElementNode(XmlNode):
             return False
 
         if var.list_element:
-            items = params.get(var.name)
             if items is None:
                 params[var.name] = items = PendingCollection(None, var.factory)
 
@@ -304,7 +303,6 @@ class ElementNode(XmlNode):
                 items.append(tail)
 
         else:
-            previous = params.get(var.name, None)
             factory = self.context.class_type.any_element
             generic = factory(
                 text=txt,
