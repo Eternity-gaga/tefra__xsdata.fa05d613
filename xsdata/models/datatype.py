@@ -262,7 +262,7 @@ class XmlDateTime(NamedTuple):
         if day is None:
             day = self.day
         if hour is None:
-            hour = self.hour
+            pass
         if minute is None:
             minute = self.minute
         if second is None:
