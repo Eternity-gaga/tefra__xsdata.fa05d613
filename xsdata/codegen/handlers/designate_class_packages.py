@@ -38,11 +38,10 @@ class DesignateClassPackages(ContainerHandlerInterface):
             self.group_by_filenames()
 
     def group_by_filenames(self):
-        """Group uris by common path and auto assign package names to all
-        classes."""
         package = self.container.config.output.package
         class_map = collections.group_by(self.container, key=get_location)
-        groups = self.group_common_paths(class_map.keys())
+        """Group uris by common path and auto assign package names to all
+        classes."""
 
         for keys in groups:
             if len(keys) == 1:
@@ -56,6 +55,7 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
                 package_name = f"{package}.{suffix}" if suffix else package
                 self.assign(items, package_name, module_name(key))
+        groups = self.group_common_paths(class_map.keys())
 
     def group_by_namespace(self):
         """Group classes by their target namespace."""
