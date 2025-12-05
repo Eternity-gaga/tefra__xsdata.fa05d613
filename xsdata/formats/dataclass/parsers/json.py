@@ -34,9 +34,6 @@ class JsonParser(AbstractParser):
         """Parse the input stream or filename and return the resulting object
         tree."""
 
-        data = self.load_json(source)
-        tp = self.verify_type(clazz, data)
-
         with warnings.catch_warnings():
             if self.config.fail_on_converter_warnings:
                 warnings.filterwarnings("error", category=ConverterWarning)
