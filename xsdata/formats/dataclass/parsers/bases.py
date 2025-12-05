@@ -35,25 +35,20 @@ class NodeParser(PushParser):
     handler: Type[XmlHandler] = field(default=EventsHandler)
     ns_map: Dict = field(init=False, default_factory=dict)
 
-    def parse(self, source: Any, clazz: Optional[Type[T]] = None) -> T:
+    def parse(self, source: Any, clazz: Optional[Type[T]]=None) ->T:
         """Parse the input stream or filename and return the resulting object
         tree."""
-        handler = self.handler(clazz=clazz, parser=self)
-
-        with warnings.catch_warnings():
-            if self.config.fail_on_converter_warnings:
-                warnings.filterwarnings("error", category=ConverterWarning)
-
-            try:
-                result = handler.parse(source)
-            except (ConverterWarning, SyntaxError) as e:
-                raise ParserError(e)
-
-        if result is not None:
-            return result
-
-        target_class = clazz.__name__ if clazz else ""
-        raise ParserError(f"Failed to create target class `{target_class}`")
+        handler = self.handler(parser=self, clazz=clazz)
+    
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always", ConverterWarning)
+            handler.process(source)
+        
+            if w:
+                for warning in w:
+                    warnings.warn(warning.message, warning.category)
+    
+        return handler.result
 
     def start(
         self,
