@@ -710,12 +710,26 @@ class Filters:
 
         return f"Type[{result}]"
 
-    def field_type_names(
-        self, attr: Attr, parents: List[str], choice: bool = False
-    ) -> str:
-        type_names = [
-            self.field_type_name(x, parents, choice=choice) for x in attr.types
-        ]
+    def field_type_names(self, attr: Attr, parents: List[str], choice: bool=False
+        ) ->str:
+        """TODO: Implement this function"""
+        if not attr.types:
+            return "Any"
+
+        type_names = []
+        for attr_type in attr.types:
+            type_names.append(self.field_type_name(attr_type, parents, choice))
+
+        if attr.is_enumeration:
+            enum_type = type_names[0]
+            members = [
+                f"{enum_type}.{self.constant_name(member, enum_type)}"
+                for member in attr.restrictions.tokens
+            ]
+            if self.subscriptable_types:
+                return f"Literal[{', '.join(members)}]"
+            return f'Literal[{", ".join(members)}]'
+
         return self.join_type_names(type_names)
 
     def join_type_names(self, type_names: List[str]) -> str:
