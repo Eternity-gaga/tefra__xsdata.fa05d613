@@ -142,8 +142,6 @@ def _evaluate_union(tp: Any) -> Iterator[Type]:
             continue
 
         if isinstance(arg, TypeVar):
-            yield from _evaluate_typevar(arg)
-        else:
             origin = get_origin(arg)
             if origin is list and not origin_locked:
                 yield from _evaluate_list(arg)
@@ -152,6 +150,8 @@ def _evaluate_union(tp: Any) -> Iterator[Type]:
                 yield arg
             else:
                 raise TypeError()
+        else:
+            yield from _evaluate_typevar(arg)
 
 
 def _evaluate_typevar(tp: TypeVar):
