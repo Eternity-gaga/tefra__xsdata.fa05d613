@@ -81,8 +81,6 @@ class ClassUtils:
 
                 target.attrs.insert(index, clone)
 
-            index += 1
-
     @classmethod
     def copy_group_attributes(cls, source: Class, target: Class, attr: Attr):
         """Copy the attributes and inner classes from the source class to the
