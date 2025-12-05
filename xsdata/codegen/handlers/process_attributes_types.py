@@ -194,11 +194,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             logger.debug("Possible circular reference %s, %s", target.name, source.name)
 
     def is_circular_dependency(self, source: Class, target: Class, seen: Set) -> bool:
-        """Check if any source dependencies recursively match the target
-        class."""
-
-        if source is target or source.status == Status.FLATTENING:
-            return True
 
         for qname in self.cached_dependencies(source):
             if qname not in seen:
@@ -206,6 +201,11 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
                 check = self.container.find(qname)
                 if check and self.is_circular_dependency(check, target, seen):
                     return True
+        """Check if any source dependencies recursively match the target
+        class."""
+
+        if source is target or source.status == Status.FLATTENING:
+            return True
 
         return False
 
