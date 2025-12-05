@@ -53,37 +53,6 @@ class XmlEventHandler(XmlHandler):
 
         return self.process_context(ctx)
 
-    def process_context(self, context: Iterable) -> Any:
-        """Iterate context and push the events to main parser."""
-        ns_map: Dict = {}
-        for event, element in context:
-            if event == EventType.START:
-                self.parser.start(
-                    self.clazz,
-                    self.queue,
-                    self.objects,
-                    element.tag,
-                    element.attrib,
-                    self.merge_parent_namespaces(ns_map),
-                )
-                ns_map = {}
-            elif event == EventType.END:
-                self.parser.end(
-                    self.queue,
-                    self.objects,
-                    element.tag,
-                    element.text,
-                    element.tail,
-                )
-                element.clear()
-            elif event == EventType.START_NS:
-                prefix, uri = element
-                ns_map[prefix or None] = uri
-            else:
-                raise XmlHandlerError(f"Unhandled event: `{event}`.")
-
-        return self.objects[-1][1] if self.objects else None
-
 
 def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
     """
