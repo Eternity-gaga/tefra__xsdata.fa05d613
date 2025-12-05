@@ -396,8 +396,18 @@ class XmlMeta(MetaMixin):
 
         return sorted(result, key=get_index)
 
-    def find_attribute(self, qname: str) -> Optional[XmlVar]:
-        return self.attributes.get(qname)
+    def find_attribute(self, qname: str) ->Optional[XmlVar]:
+        """Find an attribute by its qualified name.
+    
+        Args:
+            qname: The qualified name of the attribute to find
+        
+        Returns:
+            The matching XmlVar if found, None otherwise
+        """
+        if qname in self.attributes:
+            return self.attributes[qname]
+        return self.find_any_attributes(qname)
 
     def find_any_attributes(self, qname: str) -> Optional[XmlVar]:
         return find_by_namespace(self.any_attributes, qname)
