@@ -80,7 +80,10 @@ class DependenciesResolver:
         self.set_aliases()
 
     def set_aliases(self):
-        self.aliases = {imp.qname: imp.alias for imp in self.imports if imp.alias}
+        """Set the qualified name to alias mapping for imports that have aliases."""
+        for imp in self.imports:
+            if imp.alias:
+                self.aliases[imp.qname] = imp.alias
 
     @classmethod
     def resolve_conflicts(cls, imports: List[Import], protected: set):
