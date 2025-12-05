@@ -51,7 +51,7 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         defined types."""
         if attr_type.native:
             self.process_native_type(attr, attr_type)
-        elif attr_type.forward:
+        elif self.container.find_inner(target, attr_type.qname) is not None:
             self.process_inner_type(target, attr, attr_type)
         else:
             self.process_dependency_type(target, attr, attr_type)
