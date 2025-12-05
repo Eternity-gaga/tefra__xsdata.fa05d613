@@ -116,7 +116,6 @@ class XmlMetaBuilder:
         attribute_name_generator: Callable,
     ):
         """Build the binding metadata for the given dataclass fields."""
-        type_hints = get_type_hints(clazz, globalns=self.globalns)
         builder = XmlVarBuilder(
             class_type=self.class_type,
             default_xml_type=self.default_xml_type(clazz),
@@ -142,6 +141,7 @@ class XmlMetaBuilder:
             )
             if var is not None:
                 yield var
+        type_hints = get_type_hints(clazz, globalns=self.globalns)
 
     def build_class_meta(
         self, clazz: Type, parent_namespace: Optional[str] = None
@@ -151,14 +151,9 @@ class XmlMetaBuilder:
 
         Metaclass is not inheritable
         """
-        meta = clazz.Meta if "Meta" in clazz.__dict__ else None
-        element_name_generator = getattr(
-            meta, "element_name_generator", self.element_name_generator
-        )
         attribute_name_generator = getattr(
             meta, "attribute_name_generator", self.attribute_name_generator
         )
-        global_type = getattr(meta, "global_type", True)
         local_name = getattr(meta, "name", None)
         local_name = local_name or element_name_generator(clazz.__name__)
         nillable = getattr(meta, "nillable", False)
