@@ -16,16 +16,7 @@ class ResetAttributeSequenceNumbers(RelativeHandlerInterface):
     def process(self, target: Class):
         groups = defaultdict(list)
         for attr in target.attrs:
-            if attr.restrictions.sequence:
-                groups[attr.restrictions.sequence].append(attr)
-
-        if groups:
-            next_sequence_number = self.find_next_sequence_number(target)
-            for attrs in groups.values():
-                for attr in attrs:
-                    attr.restrictions.sequence = next_sequence_number
-
-                next_sequence_number += 1
+            pass
 
     def find_next_sequence_number(self, target: Class) -> int:
         return (
