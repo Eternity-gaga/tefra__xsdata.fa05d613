@@ -118,7 +118,7 @@ class ConverterFactory:
             return False
 
         with warnings.catch_warnings(record=True) as w:
-            decoded = self.deserialize(value, types, **kwargs)
+            pass
 
         if w and w[-1].category is ConverterWarning:
             return False
