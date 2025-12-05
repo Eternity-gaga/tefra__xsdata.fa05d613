@@ -147,23 +147,6 @@ class ElementNode(XmlNode):
                 format=var.format,
             )
 
-    def bind_any_attr(self, params: Dict, var: XmlVar, qname: str, value: Any):
-        if var.name not in params:
-            params[var.name] = {}
-
-        params[var.name][qname] = ParserUtils.parse_any_attribute(value, self.ns_map)
-
-    def bind_objects(self, params: Dict, objects: List):
-        """Return a dictionary of qualified object names and their values for
-        the given queue item."""
-
-        position = self.position
-        for qname, value in objects[position:]:
-            if not self.bind_object(params, qname, value):
-                logger.warning("Unassigned parsed object %s", qname)
-
-        del objects[position:]
-
     def bind_object(self, params: Dict, qname: str, value: Any) -> bool:
         for var in self.meta.find_children(qname):
             if var.is_wildcard:
