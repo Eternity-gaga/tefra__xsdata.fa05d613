@@ -63,7 +63,6 @@ class PycodeSerializer(AbstractSerializer):
 
     @classmethod
     def build_imports(cls, types: Set[Type]) -> str:
-        imports = set()
         for tp in types:
             module = tp.__module__
             name = tp.__qualname__
