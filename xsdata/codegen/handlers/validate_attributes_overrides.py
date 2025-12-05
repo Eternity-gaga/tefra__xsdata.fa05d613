@@ -21,12 +21,9 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        base_attrs_map = self.base_attrs_map(target)
         for attr in list(target.attrs):
-            base_attrs = base_attrs_map.get(attr.slug)
 
             if base_attrs:
-                base_attr = base_attrs[0]
                 if self.overrides(attr, base_attr):
                     self.validate_override(target, attr, base_attr)
                 else:
