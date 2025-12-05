@@ -13,7 +13,7 @@ from xsdata.models.enums import DataType, Namespace
 from xsdata.utils.namespaces import target_uri
 
 
-class ElementNode(XmlNode):
+class ElementNode():
     """
     XmlNode for complex elements and dataclasses.
 
