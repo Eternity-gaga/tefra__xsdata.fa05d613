@@ -451,9 +451,9 @@ class Class:
         return self.tag in (Tag.ATTRIBUTE_GROUP, Tag.GROUP)
 
     @property
-    def is_nillable(self) -> bool:
+    def is_nillable(self) ->bool:
         """Return whether this class represents a nillable xml element."""
-        return self.nillable or any(x.restrictions.nillable for x in self.extensions)
+        return self.nillable or any(attr.is_nillable for attr in self.attrs)
 
     @property
     def is_mixed(self) -> bool:
