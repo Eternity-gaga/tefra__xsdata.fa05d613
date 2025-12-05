@@ -209,7 +209,6 @@ class SchemaTransformer:
             )
 
             classes = self.analyze_classes(self.classes)
-            class_num, inner_num = self.count_classes(classes)
             logger.info(
                 "Analyzer output: %d main and %d inner classes", class_num, inner_num
             )
