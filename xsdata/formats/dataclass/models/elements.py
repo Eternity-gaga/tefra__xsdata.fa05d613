@@ -330,24 +330,14 @@ class XmlMeta(MetaMixin):
         "mixed_content",
     )
 
-    def __init__(
-        self,
-        clazz: Type,
-        qname: str,
-        target_qname: Optional[str],
-        nillable: bool,
-        text: Optional[XmlVar],
-        choices: Sequence[XmlVar],
-        elements: Mapping[str, Sequence[XmlVar]],
-        wildcards: Sequence[XmlVar],
-        attributes: Mapping[str, XmlVar],
-        any_attributes: Sequence[XmlVar],
-        wrappers: Mapping[str, Sequence[XmlVar]],
-        **kwargs: Any,
-    ):
+    def __init__(self, clazz: Type, qname: str, target_qname: Optional[str],
+        nillable: bool, text: Optional[XmlVar], choices: Sequence[XmlVar],
+        elements: Mapping[str, Sequence[XmlVar]], wildcards: Sequence[XmlVar],
+        attributes: Mapping[str, XmlVar], any_attributes: Sequence[XmlVar],
+        wrappers: Mapping[str, Sequence[XmlVar]], **kwargs: Any):
+        """TODO: Implement this function"""
         self.clazz = clazz
         self.qname = qname
-        self.namespace = target_uri(qname)
         self.target_qname = target_qname
         self.nillable = nillable
         self.text = text
@@ -356,8 +346,11 @@ class XmlMeta(MetaMixin):
         self.wildcards = wildcards
         self.attributes = attributes
         self.any_attributes = any_attributes
-        self.mixed_content = any(wildcard.mixed for wildcard in self.wildcards)
         self.wrappers = wrappers
+    
+        # Calculated properties
+        self.namespace = target_uri(qname)
+        self.mixed_content = any(wildcard.mixed for wildcard in wildcards) if wildcards else False
 
     @property
     def element_types(self) -> Set[Type]:
