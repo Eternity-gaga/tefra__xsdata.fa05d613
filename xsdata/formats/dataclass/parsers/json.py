@@ -127,6 +127,8 @@ class JsonParser(AbstractParser):
         generic = self.context.class_type.derived_element
 
         if clazz is generic:
+            value = self.bind_dataclass(params, clazz)
+        else:
             real_clazz: Optional[Type[T]] = None
             if xsi_type:
                 real_clazz = self.context.find_type(xsi_type)
@@ -138,8 +140,6 @@ class JsonParser(AbstractParser):
                 )
 
             value = self.bind_dataclass(params, real_clazz)
-        else:
-            value = self.bind_dataclass(params, clazz)
 
         return generic(qname=qname, type=xsi_type, value=value)
 
