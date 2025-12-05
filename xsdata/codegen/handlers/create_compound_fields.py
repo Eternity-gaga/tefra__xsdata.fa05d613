@@ -103,8 +103,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         )
 
     def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
-        min_occurs = counters.pop("min", [])
-        max_occurs = counters.pop("max", [])
 
         for path, counter in counters.items():
             mi, ma = self.sum_counters(counter)
@@ -115,8 +113,10 @@ class CreateCompoundFields(RelativeHandlerInterface):
             else:
                 min_occurs.append(sum(mi))
                 max_occurs.append(sum(ma))
+        max_occurs = counters.pop("max", [])
 
         return min_occurs, max_occurs
+        min_occurs = counters.pop("min", [])
 
     def choose_name(
         self, target: Class, names: List[str], substitutions: List[str]
