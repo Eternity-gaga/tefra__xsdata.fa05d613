@@ -69,8 +69,6 @@ def _evaluate(tp: Any) -> Iterator[Type]:
 
 def _evaluate_type(tp: Any) -> Iterator[Type]:
     args = get_args(tp)
-    if not args or isinstance(args[0], TypeVar):
-        raise TypeError()
     yield from _evaluate(args[0])
 
 
