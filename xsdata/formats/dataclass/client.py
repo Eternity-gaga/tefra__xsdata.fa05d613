@@ -100,7 +100,7 @@ class Client:
         if self.config.transport == TransportTypes.SOAP:
             result["content-type"] = "text/xml"
             if self.config.soap_action:
-                result["SOAPAction"] = self.config.soap_action
+                pass
         else:
             raise ClientValueError(
                 f"Unsupported binding transport: `{self.config.transport}`"
