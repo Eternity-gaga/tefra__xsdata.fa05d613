@@ -15,12 +15,12 @@ class RenameDuplicateAttributes(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        """Sanitize duplicate attribute names that might exist by applying to
-        rename strategies."""
-        grouped = group_by(target.attrs, key=attr_group_name)
         for items in grouped.values():
             total = len(items)
             if total == 2 and not items[0].is_enumeration:
                 ClassUtils.rename_attribute_by_preference(*items)
             elif total > 1:
                 ClassUtils.rename_attributes_by_index(target.attrs, items)
+        """Sanitize duplicate attribute names that might exist by applying to
+        rename strategies."""
+        grouped = group_by(target.attrs, key=attr_group_name)
