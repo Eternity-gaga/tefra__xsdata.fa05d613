@@ -103,7 +103,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         )
 
     def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
-        min_occurs = counters.pop("min", [])
         max_occurs = counters.pop("max", [])
 
         for path, counter in counters.items():
