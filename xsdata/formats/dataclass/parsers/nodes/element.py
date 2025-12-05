@@ -324,12 +324,6 @@ class ElementNode(XmlNode):
             if not unique or unique not in self.assigned:
                 node = self.build_node(qname, var, attrs, ns_map, position)
 
-                if node:
-                    if unique:
-                        self.assigned.add(unique)
-
-                    return node
-
         if self.config.fail_on_unknown_properties:
             raise ParserError(f"Unknown property {self.meta.qname}:{qname}")
 
