@@ -114,11 +114,6 @@ class JsonParser(AbstractParser):
             if var and var.init:
                 params[var.name] = self.bind_value(meta, var, value)
 
-        try:
-            return self.config.class_factory(clazz, params)
-        except TypeError as e:
-            raise ParserError(e)
-
     def bind_derived_dataclass(self, data: Dict, clazz: Type[T]) -> Any:
         qname = data["qname"]
         xsi_type = data["type"]

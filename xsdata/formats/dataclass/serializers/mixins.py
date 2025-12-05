@@ -235,9 +235,6 @@ class XmlWriter:
         if not is_nil:
             self.attrs.pop(XSI_NIL, None)
 
-        for name in self.attrs:
-            self.add_namespace(name[0])
-
         self.reset_default_namespace()
         self.start_namespaces()
 
