@@ -18,10 +18,6 @@ from xsdata.utils.constants import DEFAULT_ATTR_NAME
 
 
 class DtdMapper:
-    @classmethod
-    def map(cls, dtd: Dtd) -> Iterator[Class]:
-        for element in dtd.elements:
-            yield cls.build_class(element, dtd.location)
 
     @classmethod
     def build_class(cls, element: DtdElement, location: str) -> Class:
@@ -109,14 +105,6 @@ class DtdMapper:
         cls.build_content(target, content)
 
     @classmethod
-    def build_extension(cls, target: Class, data_type: DataType):
-        ext_type = AttrType(qname=str(data_type), native=True)
-        extension = Extension(
-            tag=Tag.EXTENSION, type=ext_type, restrictions=Restrictions()
-        )
-        target.extensions.append(extension)
-
-    @classmethod
     def build_content(cls, target: Class, content: DtdContent, **kwargs: Any):
         content_type = content.type
         if content_type == DtdContentType.ELEMENT:
@@ -193,21 +181,3 @@ class DtdMapper:
         )
         attr.index = len(target.attrs)
         target.attrs.append(attr)
-
-    @classmethod
-    def build_enumeration(cls, target: Class, name: str, values: List[str]):
-        inner = Class(qname=name, tag=Tag.SIMPLE_TYPE, location=target.location)
-        attr_type = AttrType(qname=str(DataType.STRING), native=True)
-
-        for value in values:
-            inner.attrs.append(
-                Attr(
-                    fixed=True,
-                    default=value,
-                    name=value,
-                    tag=Tag.ENUMERATION,
-                    types=[attr_type.clone()],
-                )
-            )
-
-        target.inner.append(inner)
