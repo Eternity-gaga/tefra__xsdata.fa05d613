@@ -244,19 +244,17 @@ class XmlSerializer(AbstractSerializer):
         if value.tail:
             yield XmlWriterEvent.DATA, value.tail
 
-    def xsi_type(self, var: XmlVar, value: Any, namespace: NoneStr) -> Optional[str]:
+    def xsi_type(self, var: XmlVar, value: Any, namespace: NoneStr) ->Optional[str
+        ]:
         """Get xsi:type if the given value is a derived instance."""
-        if not value or value.__class__ in var.types:
+        if not self.context.class_type.is_model(value):
             return None
 
-        clazz = var.clazz
-        if clazz is None or self.context.is_derived(value, clazz):
-            meta = self.context.fetch(value.__class__, namespace)
-            return namespaces.real_xsi_type(var.qname, meta.target_qname)
+        meta = self.context.fetch(value.__class__, namespace)
+        if meta.target_namespace != var.namespace or meta.name != var.name:
+            return meta.target_qname
 
-        raise SerializerError(
-            f"{value.__class__.__name__} is not derived from {clazz.__name__}"
-        )
+        return None
 
     def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an events stream from compound elements field."""
