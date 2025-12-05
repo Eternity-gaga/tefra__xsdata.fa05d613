@@ -775,8 +775,6 @@ class Filters:
                 func_imports.add(f"from {library} import {', '.join(names)}")
 
         imports = sorted(module_imports) + sorted(func_imports)
-        if self.postponed_annotations:
-            imports.insert(0, "from __future__ import annotations")
 
         return "\n".join(imports)
 
