@@ -212,9 +212,6 @@ class XmlVar(MetaMixin):
         if value is None or (not value and is_tokens):
             return self.find_nillable_choice(is_tokens)
 
-        if is_class:
-            return self.find_clazz_choice(type(value))
-
         return self.find_primitive_choice(value, is_tokens)
 
     def find_nillable_choice(self, is_tokens: bool) -> Optional["XmlVar"]:
