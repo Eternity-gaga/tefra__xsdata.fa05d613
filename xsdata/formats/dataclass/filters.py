@@ -665,8 +665,6 @@ class Filters:
         if attr.is_prohibited:
             return "Any"
 
-        result = self.field_type_names(attr, parents, choice=False)
-
         iterable_fmt = self.get_iterable_format()
         if attr.is_tokens:
             result = iterable_fmt.format(result)
