@@ -47,12 +47,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         if not source:
             logger.warning("Missing extension type: %s", extension.type.name)
             target.extensions.remove(extension)
-        elif target.is_enumeration:
-            self.process_enum_extension(source, target, extension)
-        elif not source.is_complex or source.is_enumeration:
-            self.process_simple_extension(source, target, extension)
-        else:
-            self.process_complex_extension(source, target, extension)
 
     def process_enum_extension(
         self, source: Class, target: Class, ext: Optional[Extension]
