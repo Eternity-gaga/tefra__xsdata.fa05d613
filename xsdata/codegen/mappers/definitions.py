@@ -319,7 +319,6 @@ class DefinitionsMapper:
             message_name = text.suffix(message)
 
         definition_message = definitions.find_message(message_name)
-        message_parts = definition_message.parts
 
         if parts:
             message_parts = [part for part in message_parts if part.name in parts]
