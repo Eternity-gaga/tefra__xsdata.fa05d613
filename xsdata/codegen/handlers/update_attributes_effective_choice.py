@@ -84,7 +84,7 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
 
             pos = collections.find(attrs, attr)
             if pos == -1:
-                attr.restrictions.choice = (group * -1) - 1
+                attr.restrictions.choice = 1 - (-1 * group)
                 attrs.append(attr)
             else:
                 existing = attrs[pos]
