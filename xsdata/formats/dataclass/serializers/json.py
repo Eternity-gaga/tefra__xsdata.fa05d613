@@ -57,14 +57,6 @@ class JsonSerializer(AbstractSerializer):
         :param obj: The input dataclass instance
         """
         indent: Optional[Union[int, str]] = None
-        if self.indent:
-            warnings.warn(
-                "JsonSerializer indent property is deprecated, use SerializerConfig",
-                DeprecationWarning,
-            )
-            indent = self.indent
-        elif self.config.pretty_print:
-            indent = self.config.pretty_print_indent or 2
 
         self.dump_factory(self.convert(obj), out, indent=indent)
 
