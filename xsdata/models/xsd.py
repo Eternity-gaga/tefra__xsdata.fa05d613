@@ -1038,10 +1038,6 @@ class Alternative(AnnotationBase):
 
     @property
     def real_name(self) -> str:
-        if self.test:
-            return text.snake_case(self.test)
-        if self.id:
-            return self.id
         return DEFAULT_ATTR_NAME
 
     @property
