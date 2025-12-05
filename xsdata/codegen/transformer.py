@@ -225,9 +225,6 @@ class SchemaTransformer:
     def convert_schema(self, schema: Schema):
         """Convert a schema instance to codegen classes and process imports to
         other schemas."""
-        for sub in schema.included():
-            if sub.location:
-                self.process_schema(sub.location, schema.target_namespace)
 
         self.classes.extend(self.generate_classes(schema))
 
