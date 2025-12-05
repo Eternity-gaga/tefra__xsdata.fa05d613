@@ -198,7 +198,7 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         return any(ext.type.qname in collision for ext in source.extensions)
 
     @classmethod
-    def should_flatten_extension(cls, source: Class, target: Class) -> bool:
+    def should_flatten_extension(cls, source: Class, target: Class) ->bool:
         """
         Return whether the extension should be flattened because of rules.
 
@@ -210,13 +210,32 @@ class FlattenClassExtensions(RelativeHandlerInterface):
             5. Target restrictions parent attrs in different sequence order
             6. Target restricts parent attr with a not matching type.
         """
-        if not source.extensions and (
-            source.is_simple_type
-            or target.has_suffix_attr
-            or (source.has_suffix_attr and target.attrs)
-        ):
+        # Rule 1: Source doesn't have a parent class
+        if not source.extensions:
             return True
-
+    
+        # Rule 2: Source class is a simple type
+        if source.is_simple_type:
+            return True
+    
+        # Rule 3: Source has suffix attr and target has its own attrs
+        if ClassUtils.find_suffix_attr(source) and target.attrs:
+            return True
+    
+        # Rule 4: Target has suffix attr
+        if ClassUtils.find_suffix_attr(target):
+            return True
+    
+        # Rule 5: Target restrictions would reorder parent attrs
+        if cls.have_unordered_sequences(source, target, Extension()):
+            return True
+    
+        # Rule 6: Target restricts parent attr with non-matching type
+        for target_attr in target.attrs:
+            source_attr = ClassUtils.find_attr(source, target_attr.name)
+            if source_attr and not ClassUtils.are_attr_types_compatible(source_attr, target_attr):
+                return True
+    
         return False
 
     @classmethod
