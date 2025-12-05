@@ -192,8 +192,6 @@ class Filters:
     def class_annotations(self, obj: Class, class_name: str) -> List[str]:
         """Return a list of decorator names."""
         annotations = []
-        if self.default_class_annotation:
-            annotations.append(self.default_class_annotation)
 
         derived = len(obj.extensions) > 0
         for ext in self.extensions[ExtensionType.DECORATOR]:
