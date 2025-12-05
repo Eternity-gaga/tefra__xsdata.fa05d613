@@ -48,8 +48,6 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
             return
 
         if attr.is_list and not source_attr.is_list:
-            # Hack much??? idk but Optional[str] can't override List[str]
-            source_attr.restrictions.max_occurs = sys.maxsize
             assert source_attr.parent is not None
             logger.warning(
                 "Converting parent field `%s::%s` to a list to match child class `%s`",
