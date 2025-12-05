@@ -235,9 +235,6 @@ class XmlSerializer(AbstractSerializer):
 
         yield XmlWriterEvent.DATA, value.text
 
-        for child in value.children:
-            yield from self.write_any_type(child, var, namespace)
-
         if value.qname:
             yield XmlWriterEvent.END, value.qname
 
