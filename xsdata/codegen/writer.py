@@ -67,7 +67,8 @@ class CodeWriter:
 
     @classmethod
     def unregister_generator(cls, name: str):
-        cls.generators.pop(name)
+        """TODO: Implement this function"""
+        cls.generators.pop(name, None)
 
     def ruff_code(self, src_code: str, file_path: Path) -> str:
         """Run ruff format on the src code."""
