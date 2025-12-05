@@ -220,7 +220,6 @@ class Filters:
         parents: List[str],
     ) -> str:
         """Return the field definition with any extra metadata."""
-        default_value = self.field_default_value(attr, ns_map)
         metadata = self.field_metadata(attr, parent_namespace, parents)
 
         kwargs: Dict[str, Any] = {}
@@ -229,7 +228,6 @@ class Filters:
 
         if default_value is not False and not attr.is_prohibited:
             key = self.FACTORY_KEY if attr.is_factory else self.DEFAULT_KEY
-            kwargs[key] = default_value
 
         if metadata:
             kwargs["metadata"] = metadata
