@@ -155,36 +155,30 @@ class DefinitionsMapper:
             yield target
 
     @classmethod
-    def build_envelope_fault(
-        cls,
-        definitions: Definitions,
-        port_type_operation: PortTypeOperation,
-        target: Class,
-    ):
+    def build_envelope_fault(cls, definitions: Definitions, port_type_operation:
+        PortTypeOperation, target: Class):
         """Build inner fault class with default fields."""
-        ns_map: Dict = {}
-        body = next(inner for inner in target.inner if inner.name == "Body")
-        fault_class = cls.build_inner_class(body, "Fault", target.namespace)
+        if not port_type_operation.faults:
+            return
 
-        detail_attrs: List[Attr] = []
+        fault_class = cls.build_inner_class(target, "Fault")
+        fault_class.attrs.extend([
+            cls.build_attr("faultcode", str(DataType.STRING), native=True),
+            cls.build_attr("faultstring", str(DataType.STRING), native=True),
+            cls.build_attr("faultactor", str(DataType.STRING), native=True),
+            cls.build_attr("detail", str(DataType.ANY_TYPE), native=True),
+        ])
+
         for fault in port_type_operation.faults:
-            message = definitions.find_message(text.suffix(fault.message))
-            detail_attrs.extend(cls.build_parts_attributes(message.parts, ns_map))
-
-        default_fields = ["faultcode", "faultstring", "faultactor"]
-        if detail_attrs:
-            detail = cls.build_inner_class(fault_class, "detail", namespace="")
-            detail.attrs.extend(detail_attrs)
-        else:
-            default_fields.append("detail")
-
-        collections.prepend(
-            fault_class.attrs,
-            *(
-                cls.build_attr(f, str(DataType.STRING), native=True, namespace="")
-                for f in default_fields
-            ),
-        )
+            prefix, name = text.split(fault.message)
+            source_namespace = fault.ns_map.get(prefix)
+            fault_class.attrs.append(
+                cls.build_attr(
+                    name,
+                    qname=namespaces.build_qname(source_namespace, name),
+                    namespace=source_namespace
+                )
+            )
 
     @classmethod
     def build_envelope_class(
