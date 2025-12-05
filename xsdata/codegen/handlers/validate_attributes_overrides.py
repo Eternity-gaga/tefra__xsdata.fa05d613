@@ -21,18 +21,22 @@ class ValidateAttributesOverrides(RelativeHandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        base_attrs_map = self.base_attrs_map(target)
+        """TODO: Implement this function"""
+        base_attrs = self.base_attrs_map(target)
+    
         for attr in list(target.attrs):
-            base_attrs = base_attrs_map.get(attr.slug)
-
-            if base_attrs:
-                base_attr = base_attrs[0]
-                if self.overrides(attr, base_attr):
-                    self.validate_override(target, attr, base_attr)
+            slug = get_slug(attr)
+            if slug not in base_attrs:
+                continue
+            
+            for source_attr in base_attrs[slug]:
+                if not self.overrides(attr, source_attr):
+                    continue
+                
+                if attr.is_override:
+                    self.validate_override(target, attr, source_attr)
                 else:
-                    self.resolve_conflict(attr, base_attr)
-            elif attr.is_prohibited:
-                self.remove_attribute(target, attr)
+                    self.resolve_conflict(attr, source_attr)
 
     @classmethod
     def overrides(cls, a: Attr, b: Attr) -> bool:
