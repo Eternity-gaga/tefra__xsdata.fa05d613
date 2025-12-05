@@ -31,13 +31,6 @@ class UnnestInnerClasses(RelativeHandlerInterface):
             self.container.add(clone)
 
     @classmethod
-    def clone_class(cls, inner: Class, name: str) -> Class:
-        clone = inner.clone()
-        clone.local_type = True
-        clone.qname = build_qname(inner.target_namespace, f"{name}_{inner.name}")
-        return clone
-
-    @classmethod
     def update_types(cls, attr: Attr, search: str, replace: str):
         for attr_type in attr.types:
             if attr_type.qname == search and attr_type.forward:
