@@ -201,10 +201,19 @@ class DateTimeParser:
         else:
             return 0
 
-    def parse_digits(self, digits: int) -> int:
+    def parse_digits(self, digits: int) ->int:
+        """TODO: Implement this function"""
+        if self.vidx + digits > self.vlen:
+            raise ValueError()
+    
         start = self.vidx
-        self.vidx += digits
-        return int(self.value[start : self.vidx])
+        end = start + digits
+        for i in range(start, end):
+            if not self.value[i].isdigit():
+                raise ValueError()
+    
+        self.vidx = end
+        return int(self.value[start:end])
 
     def parse_minimum_digits(self, min_digits: int) -> int:
         start = self.vidx
