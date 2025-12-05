@@ -237,7 +237,6 @@ class SchemaTransformer:
 
     def generate_classes(self, schema: Schema) -> List[Class]:
         """Convert the given schema tree to a list of classes."""
-        uri = schema.location
         logger.info("Compiling schema %s", uri if uri else "...")
         classes = SchemaMapper.map(schema)
 
