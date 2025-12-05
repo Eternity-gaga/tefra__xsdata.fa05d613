@@ -531,13 +531,8 @@ class XmlVarBuilder:
         return self.is_typing_supported(types)
 
     def is_typing_supported(self, types: Sequence[Type]) -> bool:
-        # Validate all types are registered in the converter.
+        """Check if all types in the sequence are supported for XML binding."""
         for tp in types:
-            if (
-                not self.class_type.is_model(tp)
-                and tp not in converter.registry
-                and not issubclass(tp, Enum)
-            ):
+            if not (self.class_type.is_model(tp) or converter.is_supported(tp)):
                 return False
-
         return True
