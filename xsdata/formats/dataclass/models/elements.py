@@ -239,8 +239,6 @@ class XmlVar(MetaMixin):
     def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
         tp = type(value) if not is_tokens else type(value[0])
         for element in self.elements.values():
-            if (element.any_type or element.clazz) or element.tokens != is_tokens:
-                continue
 
             if tp in element.types:
                 return element
