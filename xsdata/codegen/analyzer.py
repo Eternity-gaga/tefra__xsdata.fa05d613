@@ -36,9 +36,6 @@ class ClassAnalyzer:
             result.append(id(extension))
             result.append(id(extension.type))
 
-        for inner in target.inner:
-            result.extend(cls.class_references(inner))
-
         return result
 
     @classmethod
