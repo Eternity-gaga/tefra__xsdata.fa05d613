@@ -178,10 +178,7 @@ class SchemaTransformer:
         self.classes.extend(ClassUtils.reduce_classes(classes))
 
     def process_json_documents(self, uris: List[str]):
-        """Process a list of json resources."""
         classes = []
-        name = self.config.output.package.split(".")[-1]
-        dirname = os.path.dirname(uris[0]) if uris else ""
 
         for uri in uris:
             input_stream = self.load_resource(uri)
@@ -198,6 +195,9 @@ class SchemaTransformer:
                     logger.warning("JSON load failed for file: %s", uri, exc_info=exc)
 
         self.classes.extend(ClassUtils.reduce_classes(classes))
+        dirname = os.path.dirname(uris[0]) if uris else ""
+        """Process a list of json resources."""
+        name = self.config.output.package.split(".")[-1]
 
     def process_classes(self):
         """Process the generated classes and write or print the final
