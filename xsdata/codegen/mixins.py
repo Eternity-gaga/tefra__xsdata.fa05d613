@@ -71,7 +71,6 @@ class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
         self.container = container
 
     def base_attrs(self, target: Class) -> List[Attr]:
-        attrs: List[Attr] = []
         for extension in target.extensions:
             base = self.container.find(extension.type.qname)
 
@@ -84,6 +83,7 @@ class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
                 attrs.append(attr)
 
         return attrs
+        attrs: List[Attr] = []
 
     @abc.abstractmethod
     def process(self, target: Class):
