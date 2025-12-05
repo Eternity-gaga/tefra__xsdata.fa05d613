@@ -135,19 +135,8 @@ class ClassUtils:
             1. Update type if inner class in a circular reference
             2. Copy inner class, rename it if source is a simple type.
         """
-        if not attr_type.forward:
-            return
 
         inner = ClassUtils.find_inner(source, attr_type.qname)
-        if inner is target:
-            attr_type.circular = True
-        else:
-            # In extreme cases this adds duplicate inner classes
-            clone = inner.clone()
-            clone.package = target.package
-            clone.module = target.module
-            clone.status = Status.RAW
-            target.inner.append(clone)
 
     @classmethod
     def find_inner(cls, source: Class, qname: str) -> Class:
