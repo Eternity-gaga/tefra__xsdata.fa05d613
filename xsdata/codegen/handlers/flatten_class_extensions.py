@@ -235,9 +235,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         @todo move way down in the process chain.
         """
 
-        if ext.tag == Tag.EXTENSION or source.extensions:
-            return False
-
         sequence = [
             attr.name
             for attr in target.attrs
