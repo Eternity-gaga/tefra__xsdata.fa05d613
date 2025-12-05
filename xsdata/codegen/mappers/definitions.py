@@ -197,20 +197,6 @@ class DefinitionsMapper:
         namespace: Optional[str],
         operation: Optional[str],
     ) -> Class:
-        """Step 6.1: Build Envelope class for the given binding message with
-        attributes from the port type message."""
-
-        assert binding_message.location is not None
-
-        target = Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            meta_name="Envelope",
-            tag=Tag.BINDING_MESSAGE,
-            location=binding_message.location,
-            ns_map=binding_message.ns_map,
-            namespace=namespace,
-        )
-        message = port_type_message.message
 
         for ext in binding_message.extended_elements:
             assert ext.qname is not None
@@ -230,6 +216,20 @@ class DefinitionsMapper:
             inner.attrs.extend(attrs)
 
         return target
+
+        target = Class(
+            qname=namespaces.build_qname(definitions.target_namespace, name),
+            meta_name="Envelope",
+            tag=Tag.BINDING_MESSAGE,
+            location=binding_message.location,
+            ns_map=binding_message.ns_map,
+            namespace=namespace,
+        )
+        """Step 6.1: Build Envelope class for the given binding message with
+        attributes from the port type message."""
+        message = port_type_message.message
+
+        assert binding_message.location is not None
 
     @classmethod
     def build_message_class(
