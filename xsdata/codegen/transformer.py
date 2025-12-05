@@ -317,14 +317,14 @@ class SchemaTransformer:
 
         return TYPE_UNKNOWN
 
-    def analyze_classes(self, classes: List[Class]) -> List[Class]:
+    def analyze_classes(self, classes: List[Class]) ->List[Class]:
         """Analyzer the given class list and simplify attributes and
         extensions."""
-
-        container = ClassContainer(config=self.config)
+        container = ClassContainer(self.config)
         container.extend(classes)
-
-        return ClassAnalyzer.process(container)
+        analyzer = ClassAnalyzer(container=container, config=self.config)
+        analyzer.process()
+        return list(container)
 
     def count_classes(self, classes: List[Class]) -> Tuple[int, int]:
         """Return a tuple of counters for the main and inner classes."""
