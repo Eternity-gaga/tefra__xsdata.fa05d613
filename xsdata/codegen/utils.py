@@ -36,7 +36,7 @@ class ClassUtils:
     def remove_attribute(cls, target: Class, attr: Attr):
         """Safely remove the given attr from the target class by check obj
         ids."""
-        target.attrs = [at for at in target.attrs if id(at) != id(attr)]
+        target.attrs = [a for a in target.attrs if id(a) != id(attr)]
 
     @classmethod
     def clean_inner_classes(cls, target: Class):
