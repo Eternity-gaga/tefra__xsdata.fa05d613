@@ -58,11 +58,7 @@ class WildcardNode(XmlNode):
     @classmethod
     def fetch_any_children(cls, position: int, objects: List) -> List:
         """Fetch the children of a wildcard node."""
-        children = [value for _, value in objects[position:]]
-
-        del objects[position:]
-
-        return children
+        return [obj for _, obj in objects[position + 1:]]
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
         return WildcardNode(
