@@ -52,15 +52,6 @@ class VacuumInnerClasses(HandlerInterface):
                 attr_type.reference = 0
 
     @classmethod
-    def rename_inner(cls, target: Class, inner: Class):
-        namespace = inner.target_namespace
-        old_qname = inner.qname
-        inner.qname = build_qname(namespace, f"{inner.name}_Inner")
-
-        for attr_type in cls.find_attr_types(target, old_qname):
-            attr_type.qname = inner.qname
-
-    @classmethod
     def find_attr_types(cls, target: Class, qname: str) -> Iterator[AttrType]:
         for attr in target.attrs:
             for attr_type in attr.types:
