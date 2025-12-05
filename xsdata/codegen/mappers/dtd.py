@@ -60,23 +60,20 @@ class DtdMapper:
         target.attrs.append(attr)
 
     @classmethod
-    def build_attribute_restrictions(
-        cls, attr: Attr, default: DtdAttributeDefault, default_value: Optional[str]
-    ):
-        attr.restrictions.max_occurs = 1
+    def build_attribute_restrictions(cls, attr: Attr, default:
+        DtdAttributeDefault, default_value: Optional[str]):
+        """TODO: Implement this function"""
+        restrictions = Restrictions()
+    
         if default == DtdAttributeDefault.REQUIRED:
-            attr.restrictions.min_occurs = 1
-        elif default == DtdAttributeDefault.IMPLIED:
-            attr.restrictions.min_occurs = 0
+            restrictions.required = True
         elif default == DtdAttributeDefault.FIXED:
-            attr.fixed = True
-            attr.restrictions.min_occurs = 1
-            attr.default = default_value
-        elif default_value is not None:
-            attr.restrictions.min_occurs = 1
-            attr.default = default_value
-        else:
-            attr.restrictions.min_occurs = 0
+            restrictions.fixed = True
+    
+        if default_value is not None:
+            restrictions.default = default_value
+    
+        attr.restrictions = restrictions
 
     @classmethod
     def build_attribute_type(cls, target: Class, attribute: DtdAttribute) -> AttrType:
