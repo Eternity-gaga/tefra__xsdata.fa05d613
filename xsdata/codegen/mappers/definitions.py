@@ -256,9 +256,8 @@ class DefinitionsMapper:
         )
 
     @classmethod
-    def build_inner_class(
-        cls, target: Class, name: str, namespace: Optional[str] = None
-    ) -> Class:
+    def build_inner_class(cls, target: Class, name: str, namespace: Optional[
+        str]=None) ->Class:
         """
         Build or retrieve an inner class for the given target class by the
         given name.
@@ -266,18 +265,29 @@ class DefinitionsMapper:
         This helper will also create a forward reference attribute for
         the parent class.
         """
-        inner = collections.first(inner for inner in target.inner if inner.name == name)
-        if not inner:
-            inner = Class(
-                qname=namespaces.build_qname(target.target_namespace, name),
-                tag=Tag.BINDING_MESSAGE,
-                location=target.location,
-                ns_map=target.ns_map.copy(),
-            )
-            attr = cls.build_attr(name, inner.qname, forward=True, namespace=namespace)
+        # Check if inner class already exists
+        for inner in target.inner:
+            if inner.name == name:
+                return inner
 
-            target.inner.append(inner)
-            target.attrs.append(attr)
+        # Create new inner class
+        inner = Class(
+            name=name,
+            namespace=namespace,
+            status=Status.FLATTENED,
+        )
+
+        # Add to target's inner classes
+        target.inner.append(inner)
+
+        # Create forward reference attribute in parent
+        attr = cls.build_attr(
+            name=name,
+            qname=name,
+            forward=True,
+            namespace=namespace,
+        )
+        target.attrs.append(attr)
 
         return inner
 
