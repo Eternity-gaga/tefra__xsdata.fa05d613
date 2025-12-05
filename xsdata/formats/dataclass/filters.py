@@ -144,8 +144,6 @@ class Filters:
             args.append("eq=False")
         if fmt.order:
             args.append("order=True")
-        if fmt.unsafe_hash:
-            args.append("unsafe_hash=True")
         if fmt.frozen:
             args.append("frozen=True")
         if fmt.slots:
