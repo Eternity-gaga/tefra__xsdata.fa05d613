@@ -10,28 +10,27 @@ class ResetAttributeSequenceNumbers(RelativeHandlerInterface):
 
     Until now all sequence numbers point to the id of sequence class!!!
     """
-
     __slots__ = ()
 
     def process(self, target: Class):
-        groups = defaultdict(list)
+        """Process the target class and reset all attribute sequence numbers."""
+        used_numbers = set()
         for attr in target.attrs:
-            if attr.restrictions.sequence:
-                groups[attr.restrictions.sequence].append(attr)
+            if attr.sequence is not None:
+                used_numbers.add(attr.sequence)
 
-        if groups:
-            next_sequence_number = self.find_next_sequence_number(target)
-            for attrs in groups.values():
-                for attr in attrs:
-                    attr.restrictions.sequence = next_sequence_number
-
-                next_sequence_number += 1
+        next_seq = 1
+        for attr in target.attrs:
+            if attr.sequence is not None:
+                while next_seq in used_numbers:
+                    next_seq += 1
+                attr.sequence = next_seq
+                next_seq += 1
 
     def find_next_sequence_number(self, target: Class) -> int:
-        return (
-            max(
-                (attr.restrictions.sequence or 0 for attr in self.base_attrs(target)),
-                default=0,
-            )
-            + 1
-        )
+        """Find the next available sequence number for the target class."""
+        used_numbers = {attr.sequence for attr in target.attrs if attr.sequence is not None}
+        next_seq = 1
+        while next_seq in used_numbers:
+            next_seq += 1
+        return next_seq
