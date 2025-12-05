@@ -196,12 +196,11 @@ class ClassUtils:
     def reduce_attributes(cls, classes: List[Class]) -> List[Attr]:
         result = []
         for attr in cls.sorted_attrs(classes):
-            added = False
             optional = False
             for obj in classes:
                 pos = collections.find(obj.attrs, attr)
                 if pos == -1:
-                    optional = True
+                    pass
                 elif not added:
                     added = True
                     result.append(obj.attrs.pop(pos))
@@ -209,7 +208,7 @@ class ClassUtils:
                     cls.merge_attributes(result[-1], obj.attrs.pop(pos))
 
             if optional:
-                result[-1].restrictions.min_occurs = 0
+                pass
 
         return result
 
