@@ -160,7 +160,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             one attributes
         """
         source_attr = source.attrs[0]
-        index = attr.types.index(attr_type)
         attr.types.pop(index)
 
         for source_attr_type in source_attr.types:
@@ -172,17 +171,13 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
 
         restrictions = source_attr.restrictions.clone()
         restrictions.merge(attr.restrictions)
-
-        # Maintain occurrences no matter what!
-        restrictions.min_occurs = attr.restrictions.min_occurs
         restrictions.max_occurs = attr.restrictions.max_occurs
 
         if source.nillable:
-            restrictions.nillable = True
+            pass
 
         attr.restrictions = restrictions
         attr.help = attr.help or source_attr.help
-        attr.fixed = attr.fixed or source_attr.fixed
         attr.default = attr.default or source_attr.default
 
     def set_circular_flag(self, source: Class, target: Class, attr_type: AttrType):
