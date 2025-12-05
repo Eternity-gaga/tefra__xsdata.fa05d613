@@ -29,7 +29,7 @@ class PycodeSerializer(AbstractSerializer):
     config: SerializerConfig = field(default_factory=SerializerConfig)
     context: XmlContext = field(default_factory=XmlContext)
 
-    def render(self, obj: object, var_name: str = "obj") -> str:
+    def render(self, obj: object, var_name: str='obj') ->str:
         """
         Convert and return the given object tree as python representation code.
 
