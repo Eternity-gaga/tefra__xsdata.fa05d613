@@ -60,8 +60,6 @@ def build_options(obj: Any, parent: str) -> Iterator[Callable[[FC], FC]]:
                 name = text.kebab_case(name)
                 names = [f"--{name}/--no-{name}"]
             else:
-                if issubclass(type_hint, enum.Enum):
-                    opt_type = EnumChoice(type_hint)
 
                 parts = text.split_words(name)
                 name = "-".join(parts)
