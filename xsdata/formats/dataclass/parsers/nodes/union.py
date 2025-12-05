@@ -59,11 +59,6 @@ class UnionNode(XmlNode):
         self.level = 0
         self.events: List[Tuple[str, str, Any, Any]] = []
 
-    def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
-        self.level += 1
-        self.events.append(("start", qname, copy.deepcopy(attrs), ns_map))
-        return self
-
     def bind(
         self, qname: str, text: Optional[str], tail: Optional[str], objects: List
     ) -> bool:
