@@ -361,8 +361,6 @@ class Filters:
         if parent_namespace != attr.namespace or attr.is_attribute:
             namespace = attr.namespace
 
-        restrictions = attr.restrictions.asdict(attr.native_types)
-
         metadata = {
             "name": name,
             "type": attr.xml_type,
