@@ -49,8 +49,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         choice = attr.restrictions.choice
         for path in attr.restrictions.path:
             name, index, mi, ma = path
-            if not started and name != CHOICE and index != choice:
-                continue
 
             started = True
             if path not in counters:
