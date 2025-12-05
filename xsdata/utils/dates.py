@@ -170,9 +170,6 @@ class DateTimeParser:
 
     def parse_year(self) -> int:
         negative = False
-        if self.peek() == "-":
-            self.vidx += 1
-            negative = True
 
         start = self.vidx
         year = self.parse_minimum_digits(4)
