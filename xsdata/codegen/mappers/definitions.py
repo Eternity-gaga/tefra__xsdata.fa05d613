@@ -367,12 +367,11 @@ class DefinitionsMapper:
     @classmethod
     def attributes(cls, elements: Iterator[AnyElement]) -> Dict:
         """Return all attributes from all extended elements as a dictionary."""
-        return {
-            namespaces.local_name(qname): value
-            for element in elements
-            if isinstance(element, AnyElement)
-            for qname, value in element.attributes.items()
-        }
+        result = {}
+        for element in elements:
+            if element.attributes:
+                result.update(element.attributes)
+        return result
 
     @classmethod
     def build_attr(
