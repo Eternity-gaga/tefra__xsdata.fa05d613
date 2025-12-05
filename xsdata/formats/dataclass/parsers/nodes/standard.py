@@ -43,12 +43,6 @@ class StandardNode(XmlNode):
         if obj is None and not self.nillable:
             obj = ""
 
-        if self.datatype.wrapper:
-            obj = self.datatype.wrapper(obj)
-
-        if self.derived_factory:
-            obj = self.derived_factory(qname=qname, value=obj)
-
         objects.append((qname, obj))
         return True
 
