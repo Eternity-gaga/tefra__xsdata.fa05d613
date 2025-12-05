@@ -78,8 +78,6 @@ class CLI(SphinxDirective):
                     location=location,
                 )
 
-            text = "".join(lines[n] for n in linelist if n < len(lines))
-
         return text
 
 
