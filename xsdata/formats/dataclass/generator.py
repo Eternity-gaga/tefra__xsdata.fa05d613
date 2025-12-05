@@ -38,7 +38,6 @@ class DataclassGenerator(AbstractGenerator):
 
         # Generate packages
         for path, cluster in self.group_by_package(classes).items():
-            module = ".".join(path.relative_to(Path.cwd()).parts)
             yield GeneratorResult(
                 path=path.joinpath("__init__.py"),
                 title="init",
