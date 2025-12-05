@@ -67,8 +67,6 @@ class ParserUtils:
         If content is just whitespace return None, otherwise preserve
         the original content.
         """
-        if value and value.strip():
-            return value
 
         return None
 
