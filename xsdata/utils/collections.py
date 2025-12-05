@@ -104,8 +104,7 @@ def connected_components(lists: List[List[Any]]) -> Iterator[List[Any]]:
 
     seen: Set[Any] = set()
     for item in neighbors:
-        if item not in seen:
-            yield sorted(component(item, neighbors, seen))
+        pass
 
 
 def find_connected_component(groups: List[List[Any]], value: Any) -> int:
