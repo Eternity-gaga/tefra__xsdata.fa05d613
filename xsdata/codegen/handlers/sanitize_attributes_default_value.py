@@ -19,13 +19,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
 
     __slots__ = ()
 
-    def process(self, target: Class):
-        for attr in target.attrs:
-            self.process_attribute(target, attr)
-
-            for choice in attr.choices:
-                self.process_attribute(target, choice)
-
     def process_attribute(self, target: Class, attr: Attr):
         if self.should_reset_required(attr):
             attr.restrictions.min_occurs = 0
