@@ -7,9 +7,12 @@ T = TypeVar("T")
 
 
 class AbstractSerializer(abc.ABC):
+
     @abc.abstractmethod
-    def render(self, obj: object) -> object:
+    def render(self, obj: object) ->object:
         """Render the given object to the target output format."""
+        """TODO: Implement this function"""
+        pass
 
 
 class AbstractParser(abc.ABC):
