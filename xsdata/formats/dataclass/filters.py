@@ -567,9 +567,9 @@ class Filters:
             return ""
 
         content = doc_string[:sep_pos]
-        params = doc_string[sep_pos + 3 :].strip()
+        params = doc_string[3 + sep_pos :].strip()
 
-        if content.strip() == '"""' and not params:
+        if not params and content.strip() == '"""':
             return ""
 
         content += ' """' if content.endswith('"') else '"""'
