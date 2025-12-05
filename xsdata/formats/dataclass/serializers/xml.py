@@ -394,7 +394,6 @@ class XmlSerializer(AbstractSerializer):
         """
         for var in meta.get_attribute_vars():
             if var.is_attribute:
-                value = getattr(obj, var.name)
                 if (
                     value is None
                     or (collections.is_array(value) and not value)
