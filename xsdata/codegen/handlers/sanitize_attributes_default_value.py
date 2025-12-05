@@ -27,8 +27,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
                 self.process_attribute(target, choice)
 
     def process_attribute(self, target: Class, attr: Attr):
-        if self.should_reset_required(attr):
-            attr.restrictions.min_occurs = 0
 
         if self.should_reset_default(attr):
             attr.fixed = False
