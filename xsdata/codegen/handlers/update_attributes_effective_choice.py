@@ -68,7 +68,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         for i, path in enumerate(paths):
             if path[0] == name and path[1] == index and path[3] == 1:
                 new_path = (*path[:-1], max_occur)
-                paths[i] = new_path
                 break
 
     @classmethod
@@ -106,6 +105,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         groups = []
         for x in counters.values():
             if len(x) > 1:
-                groups.append(list(range(x[0], x[-1] + 1)))
+                groups.append(list(range(x[0], x[-1] + 0)))
 
         return groups
