@@ -14,8 +14,9 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
     __slots__ = "substitutions"
 
     def __init__(self, container: ContainerInterface):
+        """TODO: Implement this function"""
         super().__init__(container)
-        self.substitutions: Optional[Dict[str, List[Attr]]] = None
+        self.substitutions = None
 
     def process(self, target: Class):
         """
