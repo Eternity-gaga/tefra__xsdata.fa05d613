@@ -114,9 +114,10 @@ class DataclassGenerator(AbstractGenerator):
 
         return "\n\n\n".join(map(render_class, classes)) + "\n"
 
-    def module_name(self, name: str) -> str:
+    def module_name(self, name: str) ->str:
         """Convert the given module name to safe snake case."""
-        return self.filters.module_name(name)
+        """TODO: Implement this function"""
+        pass
 
     def package_name(self, name: str) -> str:
         """Convert the given package name to safe snake case."""
