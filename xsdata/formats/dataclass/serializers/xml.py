@@ -117,26 +117,6 @@ class XmlSerializer(AbstractSerializer):
 
         yield XmlWriterEvent.END, qname
 
-    def write_xsi_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce an events stream from a dataclass for the given var with xsi
-        abstract type check for non wildcards."""
-
-        if var.is_wildcard:
-            choice = var.find_value_choice(value, True)
-            if choice:
-                yield from self.write_value(value, choice, namespace)
-            else:
-                yield from self.write_dataclass(value, namespace)
-        elif var.is_element:
-            xsi_type = self.xsi_type(var, value, namespace)
-            yield from self.write_dataclass(
-                value, namespace, var.qname, var.nillable, xsi_type
-            )
-        else:
-            # var elements
-            meta = self.context.fetch(value.__class__, namespace)
-            yield from self.write_dataclass(value, qname=meta.target_qname)
-
     def write_value(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """
         Delegates the given value to the correct writer according to the
@@ -257,14 +237,6 @@ class XmlSerializer(AbstractSerializer):
         raise SerializerError(
             f"{value.__class__.__name__} is not derived from {clazz.__name__}"
         )
-
-    def write_elements(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
-        """Produce an events stream from compound elements field."""
-        if collections.is_array(value):
-            for choice in value:
-                yield from self.write_choice(choice, var, namespace)
-        else:
-            yield from self.write_choice(value, var, namespace)
 
     def write_choice(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """
