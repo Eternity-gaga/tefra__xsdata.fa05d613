@@ -254,7 +254,6 @@ class SchemaTransformer:
             return None
 
         logger.info("Parsing schema %s", uri)
-        parser = SchemaParser(target_namespace=namespace, location=uri)
         return parser.from_bytes(input_stream, Schema)
 
     def parse_definitions(
