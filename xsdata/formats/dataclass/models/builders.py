@@ -445,7 +445,7 @@ class XmlVarBuilder:
         return tuple(result)
 
     @classmethod
-    def default_namespace(cls, namespaces: Sequence[str]) -> Optional[str]:
+    def default_namespace(cls, namespaces: Sequence[str]) ->Optional[str]:
         """
         Return the first valid namespace uri or None.
 
@@ -453,10 +453,9 @@ class XmlVarBuilder:
             valid uri(s) or one of the ##any, ##other,
             ##targetNamespace, ##local
         """
-        for namespace in namespaces:
-            if namespace and not namespace.startswith("#"):
-                return namespace
-
+        for ns in namespaces:
+            if not ns.startswith("##"):
+                return ns
         return None
 
     @classmethod
