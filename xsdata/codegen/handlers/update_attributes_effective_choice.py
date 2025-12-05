@@ -83,16 +83,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
                 continue
 
             pos = collections.find(attrs, attr)
-            if pos == -1:
-                attr.restrictions.choice = (group * -1) - 1
-                attrs.append(attr)
-            else:
-                existing = attrs[pos]
-                assert existing.restrictions.min_occurs is not None
-                assert existing.restrictions.max_occurs is not None
-
-                existing.restrictions.min_occurs += attr.restrictions.min_occurs or 0
-                existing.restrictions.max_occurs += attr.restrictions.max_occurs or 0
 
         return attrs
 
@@ -102,8 +92,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         for index, attr in enumerate(target.attrs):
             if not attr.is_attribute:
                 counters[attr.key].append(index)
-
-        groups = []
         for x in counters.values():
             if len(x) > 1:
                 groups.append(list(range(x[0], x[-1] + 1)))

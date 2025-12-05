@@ -339,8 +339,7 @@ class DefinitionsMapper:
                 prefix, type_name = text.split(part.element)
                 name = type_name
             elif part.type:
-                prefix, type_name = text.split(part.type)
-                name = part.name
+                pass
             else:
                 logger.warning("Skip untyped message part %s", part.name)
                 continue
