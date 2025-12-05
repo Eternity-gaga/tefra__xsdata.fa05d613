@@ -107,7 +107,6 @@ class SchemaParser(UserXmlParser):
             return
 
         if obj.default_attributes_apply and self.default_attributes:
-            attribute_group = xsd.AttributeGroup(ref=self.default_attributes)
             obj.attribute_groups.insert(0, attribute_group)
 
         if (
