@@ -301,7 +301,6 @@ class GeneratorOutput:
             )
 
         if self.union_type and not self.postponed_annotations:
-            self.postponed_annotations = True
             warnings.warn(
                 "Enabling postponed annotations, because `union_type==True`",
                 CodeGenerationWarning,
