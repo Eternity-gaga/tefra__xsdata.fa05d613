@@ -57,7 +57,7 @@ class Restrictions:
         return self.max_occurs is not None and self.max_occurs > 1
 
     @property
-    def is_optional(self) -> bool:
+    def is_optional(self) ->bool:
         """Return true if min occurs property equals zero."""
         return self.min_occurs == 0
 
