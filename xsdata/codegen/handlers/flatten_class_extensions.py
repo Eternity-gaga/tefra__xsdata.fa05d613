@@ -115,28 +115,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         target.attrs = [new_attr]
 
     @classmethod
-    def process_simple_extension(cls, source: Class, target: Class, ext: Extension):
-        """
-        Simple flatten extension handler for common classes eg SimpleType,
-        Restriction.
-
-        Steps:
-            1. If target is source: drop the extension.
-            2. If source is enumeration and target isn't create default value attribute.
-            3. If both source and target are enumerations copy all attributes.
-            4. If both source and target are not enumerations copy all attributes.
-            5. If target is enumeration: drop the extension.
-        """
-        if source is target:
-            target.extensions.remove(ext)
-        elif source.is_enumeration and not target.is_enumeration:
-            cls.add_default_attribute(target, ext)
-        elif source.is_enumeration == target.is_enumeration:
-            ClassUtils.copy_attributes(source, target, ext)
-        else:  # this is an enumeration
-            target.extensions.remove(ext)
-
-    @classmethod
     def process_complex_extension(cls, source: Class, target: Class, ext: Extension):
         """
         Complex flatten extension handler for primary classes eg ComplexType,
@@ -196,28 +174,6 @@ class FlattenClassExtensions(RelativeHandlerInterface):
         # MRO Violation
         collision = {ext.type.qname for ext in target.extensions}
         return any(ext.type.qname in collision for ext in source.extensions)
-
-    @classmethod
-    def should_flatten_extension(cls, source: Class, target: Class) -> bool:
-        """
-        Return whether the extension should be flattened because of rules.
-
-        Rules:
-            1. Source doesn't have a parent class
-            2. Source class is a simple type
-            3. Source class has a suffix attr and target has its own attrs
-            4. Target class has a suffix attr
-            5. Target restrictions parent attrs in different sequence order
-            6. Target restricts parent attr with a not matching type.
-        """
-        if not source.extensions and (
-            source.is_simple_type
-            or target.has_suffix_attr
-            or (source.has_suffix_attr and target.attrs)
-        ):
-            return True
-
-        return False
 
     @classmethod
     def have_unordered_sequences(
