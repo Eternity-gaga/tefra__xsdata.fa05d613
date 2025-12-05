@@ -426,7 +426,7 @@ class XmlVarBuilder:
         :param parent_namespace: The parent namespace
         """
         if xml_type in (XmlType.ELEMENT, XmlType.WILDCARD) and namespace is None:
-            namespace = parent_namespace
+            pass
 
         if not namespace:
             return ()
