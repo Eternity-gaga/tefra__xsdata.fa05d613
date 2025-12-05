@@ -70,8 +70,6 @@ class ElementMapper:
                     target.inner.append(inner)
                 else:
                     attr_type = cls.build_attribute_type(child.qname, child.text)
-
-                sequence = collections.find_connected_component(sequences, index)
                 cls.build_attribute(
                     target,
                     child.qname,
