@@ -328,10 +328,7 @@ class Attr:
         )
 
     def get_native_types(self) -> Iterator[Type]:
-        for tp in self.types:
-            datatype = tp.datatype
-            if datatype:
-                yield datatype.type
+        pass
 
 
 @dataclass(unsafe_hash=True)
