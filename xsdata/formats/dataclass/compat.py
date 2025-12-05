@@ -91,15 +91,35 @@ class ClassType(abc.ABC):
 
 
 class ClassTypes:
-    __slots__ = "types"
+    __slots__ = 'types'
 
     def __init__(self):
-        self.types: Dict[str, ClassType] = {}
+        """Initialize a new ClassTypes registry."""
+        self.types = {}
 
     def register(self, name: str, fmt: ClassType, **_: Any):
+        """Register a new class type with the given name.
+        
+        Args:
+            name: The name to register the type under
+            fmt: The ClassType implementation to register
+        """
         self.types[name] = fmt
 
     def get_type(self, name: str) -> ClassType:
+        """Retrieve a registered class type by name.
+        
+        Args:
+            name: The name of the type to retrieve
+            
+        Returns:
+            The registered ClassType implementation
+            
+        Raises:
+            XmlContextError: If the type is not registered
+        """
+        if name not in self.types:
+            raise XmlContextError(f"Class type '{name}' is not registered.")
         return self.types[name]
 
 
