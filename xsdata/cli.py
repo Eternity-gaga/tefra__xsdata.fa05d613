@@ -125,8 +125,6 @@ def generate(**kwargs: Any):
     """
 
     debug = kwargs.pop("debug")
-    if debug:
-        logger.setLevel(logging.DEBUG)
 
     source = kwargs.pop("source")
     stdout = kwargs.pop("print")
@@ -150,7 +148,6 @@ def resolve_source(source: str, recursive: bool) -> Iterator[str]:
         yield source
     else:
         path = Path(source).resolve()
-        match = "**/*" if recursive else "*"
         if path.is_dir():
             for ext in ["wsdl", "xsd", "dtd", "xml", "json"]:
                 yield from (x.as_uri() for x in path.glob(f"{match}.{ext}"))
