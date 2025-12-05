@@ -356,13 +356,9 @@ class DefinitionsMapper:
             yield cls.build_attr(name, type_qname, namespace=namespace, native=native)
 
     @classmethod
-    def operation_namespace(cls, config: Dict) -> Optional[str]:
-        transport = config.get("transport")
-        namespace = None
-        if transport == "http://schemas.xmlsoap.org/soap/http":
-            namespace = "http://schemas.xmlsoap.org/soap/envelope/"
-
-        return namespace
+    def operation_namespace(cls, config: Dict) ->Optional[str]:
+        """Return the namespace from the config dictionary if present."""
+        return config.get("namespace")
 
     @classmethod
     def attributes(cls, elements: Iterator[AnyElement]) -> Dict:
