@@ -108,41 +108,6 @@ class XmlMetaBuilder:
             wrappers=wrappers,
         )
 
-    def build_vars(
-        self,
-        clazz: Type,
-        namespace: Optional[str],
-        element_name_generator: Callable,
-        attribute_name_generator: Callable,
-    ):
-        """Build the binding metadata for the given dataclass fields."""
-        type_hints = get_type_hints(clazz, globalns=self.globalns)
-        builder = XmlVarBuilder(
-            class_type=self.class_type,
-            default_xml_type=self.default_xml_type(clazz),
-            element_name_generator=element_name_generator,
-            attribute_name_generator=attribute_name_generator,
-        )
-
-        for field in self.class_type.get_fields(clazz):
-            real_clazz = self.find_declared_class(clazz, field.name)
-            globalns = sys.modules[real_clazz.__module__].__dict__
-            parent_namespace = namespace
-            if real_clazz is not clazz and "Meta" in real_clazz.__dict__:
-                parent_namespace = getattr(real_clazz.Meta, "namespace", namespace)
-
-            var = builder.build(
-                field.name,
-                type_hints[field.name],
-                field.metadata,
-                field.init,
-                parent_namespace,
-                self.class_type.default_value(field),
-                globalns,
-            )
-            if var is not None:
-                yield var
-
     def build_class_meta(
         self, clazz: Type, parent_namespace: Optional[str] = None
     ) -> ClassMeta:
@@ -183,20 +148,6 @@ class XmlMetaBuilder:
         )
 
     @classmethod
-    def find_declared_class(cls, clazz: Type, name: str) -> Type:
-        for base in clazz.__mro__:
-            ann = base.__dict__.get("__annotations__")
-            if ann and name in ann:
-                return base
-
-        raise XmlContextError(f"Failed to detect the declared class for field {name}")
-
-    @classmethod
-    def is_inner_class(cls, clazz: Type) -> bool:
-        """Return whether the given type is nested inside another type."""
-        return "." in clazz.__qualname__
-
-    @classmethod
     def target_namespace(cls, module: Any, meta: Any) -> Optional[str]:
         """The target namespace this class metadata was defined in."""
         namespace = getattr(meta, "target_namespace", None)
@@ -208,6 +159,55 @@ class XmlMetaBuilder:
             return namespace
 
         return getattr(meta, "namespace", None)
+
+    def build_vars(
+        self,
+        clazz: Type,
+        namespace: Optional[str],
+        element_name_generator: Callable,
+        attribute_name_generator: Callable,
+    ):
+        """Build the binding metadata for the given dataclass fields."""
+        type_hints = get_type_hints(clazz, globalns=self.globalns)
+        builder = XmlVarBuilder(
+            class_type=self.class_type,
+            default_xml_type=self.default_xml_type(clazz),
+            element_name_generator=element_name_generator,
+            attribute_name_generator=attribute_name_generator,
+        )
+
+        for field in self.class_type.get_fields(clazz):
+            real_clazz = self.find_declared_class(clazz, field.name)
+            globalns = sys.modules[real_clazz.__module__].__dict__
+            parent_namespace = namespace
+            if real_clazz is not clazz and "Meta" in real_clazz.__dict__:
+                parent_namespace = getattr(real_clazz.Meta, "namespace", namespace)
+
+            var = builder.build(
+                field.name,
+                type_hints[field.name],
+                field.metadata,
+                field.init,
+                parent_namespace,
+                self.class_type.default_value(field),
+                globalns,
+            )
+            if var is not None:
+                yield var
+
+    @classmethod
+    def is_inner_class(cls, clazz: Type) -> bool:
+        """Return whether the given type is nested inside another type."""
+        return "." in clazz.__qualname__
+
+    @classmethod
+    def find_declared_class(cls, clazz: Type, name: str) -> Type:
+        for base in clazz.__mro__:
+            ann = base.__dict__.get("__annotations__")
+            if ann and name in ann:
+                return base
+
+        raise XmlContextError(f"Failed to detect the declared class for field {name}")
 
     def default_xml_type(self, clazz: Type) -> str:
         """Return the default xml type for the fields of the given dataclass
