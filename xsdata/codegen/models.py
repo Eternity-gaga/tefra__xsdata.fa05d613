@@ -173,7 +173,11 @@ class AttrType:
 
     @property
     def datatype(self) -> Optional[DataType]:
-        return DataType.from_qname(self.qname) if self.native else None
+        """Return the corresponding DataType enum if this is a built-in XML Schema type."""
+        try:
+            return DataType.from_qname(self.qname)
+        except ValueError:
+            return None
 
     @property
     def name(self) -> str:
