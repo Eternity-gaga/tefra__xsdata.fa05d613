@@ -33,8 +33,6 @@ class UpdateAttributesEffectiveChoice(HandlerInterface):
         for choice, attrs in groups.items():
             if choice is None or choice > 0:
                 continue
-
-            min_occurs = set()
             max_occurs = set()
             sequences = set()
             for attr in attrs:
