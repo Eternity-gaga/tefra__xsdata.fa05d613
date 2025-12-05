@@ -33,7 +33,6 @@ class FlattenAttributeGroups(RelativeHandlerInterface):
         :raises AnalyzerValueError: if source class is not found.
         """
         qname = attr.types[0].qname  # group attributes have one type only.
-        source = self.container.find(qname, condition=lambda x: x.tag == attr.tag)
 
         if not source:
             raise AnalyzerValueError(f"Group attribute not found: `{qname}`")
