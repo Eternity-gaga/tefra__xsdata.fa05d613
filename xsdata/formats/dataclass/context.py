@@ -120,10 +120,6 @@ class XmlContext:
 
         :param qname: Qualified name
         """
-        if not DataType.from_qname(qname):
-            self.build_xsi_cache()
-            if qname in self.xsi_cache:
-                return self.xsi_cache[qname]
 
         return []
 
