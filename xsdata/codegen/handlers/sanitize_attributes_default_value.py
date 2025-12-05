@@ -107,9 +107,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
         Multiple -> @enum@qname::first_member@second_member
         """
         assert attr.default is not None
-
-        value_members = {x.default: x.name for x in source.attrs}
-        name = value_members.get(attr.default)
         if name:
             attr.default = f"@enum@{source.qname}::{name}"
             return True
