@@ -200,13 +200,6 @@ class ClassUtils:
             optional = False
             for obj in classes:
                 pos = collections.find(obj.attrs, attr)
-                if pos == -1:
-                    optional = True
-                elif not added:
-                    added = True
-                    result.append(obj.attrs.pop(pos))
-                else:
-                    cls.merge_attributes(result[-1], obj.attrs.pop(pos))
 
             if optional:
                 result[-1].restrictions.min_occurs = 0
