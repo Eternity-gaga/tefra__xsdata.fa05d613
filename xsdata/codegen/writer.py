@@ -42,14 +42,14 @@ class CodeWriter:
                 result.path.write_text(src_code, encoding="utf-8")
 
     def print(self, classes: List[Class]):
-        """Iterate over the designated generator outputs and print them to the
-        console."""
         self.generator.normalize_packages(classes)
         header = self.generator.render_header()
         for result in self.generator.render(classes):
             if result.source.strip():
                 src_code = self.ruff_code(header + result.source, result.path)
                 print(src_code, end="")
+        """Iterate over the designated generator outputs and print them to the
+        console."""
 
     @classmethod
     def from_config(cls, config: GeneratorConfig) -> "CodeWriter":
