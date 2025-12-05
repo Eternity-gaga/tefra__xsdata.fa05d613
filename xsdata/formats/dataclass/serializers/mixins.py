@@ -218,6 +218,12 @@ class XmlWriter:
             self.handler.endPrefixMapping(prefix)
 
     def flush_start(self, is_nil: bool = True):
+
+        for name in self.attrs:
+            self.add_namespace(name[0])
+        self.attrs = {}
+        self.in_tail = False
+        self.start_namespaces()
         """
         Flush start notification receiver.
 
@@ -229,22 +235,16 @@ class XmlWriter:
         :param is_nil: If true add ``xsi:nil="true"`` to the element
             attributes
         """
+        self.pending_tag = None
         if not self.pending_tag:
             return
 
-        if not is_nil:
-            self.attrs.pop(XSI_NIL, None)
-
-        for name in self.attrs:
-            self.add_namespace(name[0])
+        self.handler.startElementNS(self.pending_tag, "", self.attrs)  # type: ignore
 
         self.reset_default_namespace()
-        self.start_namespaces()
 
-        self.handler.startElementNS(self.pending_tag, "", self.attrs)  # type: ignore
-        self.attrs = {}
-        self.in_tail = False
-        self.pending_tag = None
+        if not is_nil:
+            self.attrs.pop(XSI_NIL, None)
 
     def start_namespaces(self):
         """
