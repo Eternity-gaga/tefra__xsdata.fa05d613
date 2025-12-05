@@ -558,8 +558,6 @@ class GeneratorConfig:
 
     @classmethod
     def read(cls, path: Path) -> "GeneratorConfig":
-        if not path.exists():
-            return cls()
 
         ctx = XmlContext(
             element_name_generator=text.pascal_case,
