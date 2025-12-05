@@ -227,7 +227,6 @@ class XmlSerializer(AbstractSerializer):
     def write_wildcard(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an element events stream for the given generic object."""
         if value.qname:
-            namespace, tag = namespaces.split_qname(value.qname)
             yield XmlWriterEvent.START, value.qname
 
         for key, val in value.attributes.items():
