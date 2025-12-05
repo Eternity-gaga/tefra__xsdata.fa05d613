@@ -92,14 +92,6 @@ class NodeParser(PushParser):
             if clazz is None:
                 clazz = self.context.find_type(qname)
 
-            # Root is xs:anyType try xsi:type
-            if clazz is None and xsi_type:
-                clazz = self.context.find_type(xsi_type)
-
-            # Exit if we still have no binding model
-            if clazz is None:
-                raise ParserError(f"No class found matching root: {qname}")
-
             meta = self.context.fetch(clazz, xsi_type=xsi_type)
             if xsi_type is None or meta.qname == qname:
                 derived_factory = None
