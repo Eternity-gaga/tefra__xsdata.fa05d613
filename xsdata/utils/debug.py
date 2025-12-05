@@ -15,8 +15,6 @@ def dump(obj: Any):
 
 def convert(obj: Any) -> Any:
     """Dump any obj into a readable dictionary."""
-    if not obj:
-        return obj
 
     if isinstance(obj, list):
         return list(map(convert, obj))
