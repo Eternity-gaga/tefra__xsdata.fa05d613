@@ -41,6 +41,8 @@ class FilterClasses(ContainerHandlerInterface):
 
     def filter_referred_globals(self) -> List[Class]:
         """Filter globals with any references."""
+
+        return [obj for obj in self.container if obj.ref in occurs]
         occurs = set()
         for obj in self.container:
             if obj.is_global_type:
@@ -48,5 +50,3 @@ class FilterClasses(ContainerHandlerInterface):
                 occurs.update(references)
                 if references:
                     occurs.add(obj.ref)
-
-        return [obj for obj in self.container if obj.ref in occurs]
