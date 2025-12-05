@@ -180,16 +180,53 @@ class ClassUtils:
         yield target
 
     @classmethod
-    def reduce_classes(cls, classes: List[Class]) -> List[Class]:
+    def reduce_classes(cls, classes: List[Class]) ->List[Class]:
+        """Reduce a list of classes by merging classes with the same qualified name.
+    
+        Args:
+            classes: A list of Class objects to be reduced
+        
+        Returns:
+            A reduced list of Class objects where classes with the same qname are merged
+        """
         result = []
-        for group in collections.group_by(classes, key=get_qname).values():
-            target = group[0].clone()
-            target.attrs = cls.reduce_attributes(group)
-            target.mixed = any(x.mixed for x in group)
-
-            cls.cleanup_class(target)
-            result.append(target)
-
+        seen = {}
+    
+        for class_obj in classes:
+            if class_obj.qname not in seen:
+                # First time seeing this qname, add to result and tracking dict
+                seen[class_obj.qname] = class_obj
+                result.append(class_obj)
+            else:
+                # Merge with existing class
+                existing = seen[class_obj.qname]
+            
+                # Merge attributes
+                existing_attrs = {attr.name: attr for attr in existing.attrs}
+                for attr in class_obj.attrs:
+                    if attr.name in existing_attrs:
+                        # Attribute exists, merge their types and restrictions
+                        cls.merge_attributes(existing_attrs[attr.name], attr)
+                    else:
+                        # New attribute, add it
+                        existing.attrs.append(attr.clone())
+            
+                # Merge inner classes
+                for inner in class_obj.inner:
+                    if inner not in existing.inner:
+                        existing.inner.append(inner.clone())
+            
+                # Merge extensions
+                existing.extensions.extend(ext.clone() for ext in class_obj.extensions)
+            
+                # Merge other properties if needed
+                if not existing.location and class_obj.location:
+                    existing.location = class_obj.location
+                if not existing.module and class_obj.module:
+                    existing.module = class_obj.module
+                if not existing.package and class_obj.package:
+                    existing.package = class_obj.package
+    
         return result
 
     @classmethod
