@@ -16,7 +16,7 @@ unset = object()
 
 
 @dataclass
-class PycodeSerializer(AbstractSerializer):
+class PycodeSerializer():
     """
     Pycode serializer for dataclasses.
 
