@@ -405,15 +405,9 @@ class Filters:
                 "namespace": namespace,
             }
 
-            if choice.is_nameless:
-                del metadata["name"]
-
             default_key = self.FACTORY_KEY if choice.is_factory else self.DEFAULT_KEY
             metadata[default_key] = self.field_default_value(choice)
             metadata.update(restrictions)
-
-            if self.docstring_style == DocstringStyle.ACCESSIBLE and choice.help:
-                metadata["doc"] = self.clean_docstring(choice.help, False)
 
             result.append(self.filter_metadata(metadata))
 
