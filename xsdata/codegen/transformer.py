@@ -215,10 +215,6 @@ class SchemaTransformer:
             )
 
             writer = CodeWriter.from_config(self.config)
-            if self.print:
-                writer.print(classes)
-            else:
-                writer.write(classes)
         else:
             raise CodeGenerationError("Nothing to generate.")
 
