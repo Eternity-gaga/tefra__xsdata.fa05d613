@@ -301,19 +301,11 @@ class SchemaTransformer:
         """Detect the resource type by the uri extension or the file
         contents."""
 
-        for supported_type in supported_types:
-            if supported_type.match_uri(uri):
-                return supported_type.id
-
         src = self.load_resource(uri)
         if src is not None:
             self.preloaded[uri] = src
             self.processed.clear()
             text = src.decode("utf-8").strip()
-
-            for supported_type in supported_types:
-                if supported_type.match_content(text):
-                    return supported_type.id
 
         return TYPE_UNKNOWN
 
