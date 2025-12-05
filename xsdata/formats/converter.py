@@ -365,8 +365,6 @@ class QNameConverter(Converter):
         if not namespace:
             return tag
 
-        prefix = namespaces.load_prefix(namespace, ns_map)
-
         return f"{prefix}:{tag}" if prefix else tag
 
     @staticmethod
