@@ -65,8 +65,9 @@ stop_words = {
 is_reserved = stop_words.__contains__
 
 
-def prefix(value: str, sep: str = ":") -> str:
+def prefix(value: str, sep: str=':') ->str:
     """Return the first part of the string before the separator."""
+    """TODO: Implement this function"""
     return split(value, sep)[0]
 
 
