@@ -187,51 +187,6 @@ class DefinitionsMapper:
         )
 
     @classmethod
-    def build_envelope_class(
-        cls,
-        definitions: Definitions,
-        binding_message: BindingMessage,
-        port_type_message: PortTypeMessage,
-        name: str,
-        style: str,
-        namespace: Optional[str],
-        operation: Optional[str],
-    ) -> Class:
-        """Step 6.1: Build Envelope class for the given binding message with
-        attributes from the port type message."""
-
-        assert binding_message.location is not None
-
-        target = Class(
-            qname=namespaces.build_qname(definitions.target_namespace, name),
-            meta_name="Envelope",
-            tag=Tag.BINDING_MESSAGE,
-            location=binding_message.location,
-            ns_map=binding_message.ns_map,
-            namespace=namespace,
-        )
-        message = port_type_message.message
-
-        for ext in binding_message.extended_elements:
-            assert ext.qname is not None
-            class_name = namespaces.local_name(ext.qname).title()
-            inner = cls.build_inner_class(target, class_name)
-
-            if style == "rpc" and class_name == "Body":
-                namespace = ext.attributes.get("namespace")
-                attrs = cls.map_port_type_message(
-                    operation, port_type_message, namespace
-                )
-            else:
-                attrs = cls.map_binding_message_parts(
-                    definitions, message, ext, inner.ns_map
-                )
-
-            inner.attrs.extend(attrs)
-
-        return target
-
-    @classmethod
     def build_message_class(
         cls, definitions: Definitions, port_type_message: PortTypeMessage
     ) -> Class:
@@ -363,16 +318,6 @@ class DefinitionsMapper:
             namespace = "http://schemas.xmlsoap.org/soap/envelope/"
 
         return namespace
-
-    @classmethod
-    def attributes(cls, elements: Iterator[AnyElement]) -> Dict:
-        """Return all attributes from all extended elements as a dictionary."""
-        return {
-            namespaces.local_name(qname): value
-            for element in elements
-            if isinstance(element, AnyElement)
-            for qname, value in element.attributes.items()
-        }
 
     @classmethod
     def build_attr(

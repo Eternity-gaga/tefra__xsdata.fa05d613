@@ -168,16 +168,13 @@ class ElementMapper:
         return list(collections.connected_components(groups))
 
     @classmethod
-    def group_repeating_attrs(cls, element: AnyElement) -> List[List[int]]:
-        counters = defaultdict(list)
+    def group_repeating_attrs(cls, element: AnyElement) ->List[List[int]]:
+        """TODO: Implement this function"""
+        groups = defaultdict(list)
+    
         for index, child in enumerate(element.children):
             if isinstance(child, AnyElement) and child.qname:
-                counters[child.qname].append(index)
-
-        groups = []
-        if len(counters) > 1:
-            for x in counters.values():
-                if len(x) > 1:
-                    groups.append(list(range(x[0], x[-1] + 1)))
-
-        return groups
+                groups[child.qname].append(index)
+    
+        # Only return groups with repeating elements (length > 1)
+        return [group for group in groups.values() if len(group) > 1]
