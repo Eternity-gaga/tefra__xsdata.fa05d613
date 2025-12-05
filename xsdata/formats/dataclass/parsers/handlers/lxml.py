@@ -51,7 +51,6 @@ class LxmlEventHandler(XmlHandler):
         return self.process_context(ctx)
 
     def process_context(self, context: Iterable) -> Any:
-        """Iterate context and push the events to main parser."""
         for event, element in context:
             if event == EventType.START:
                 self.parser.start(
@@ -76,5 +75,6 @@ class LxmlEventHandler(XmlHandler):
                 self.parser.register_namespace(prefix or None, uri)
             else:
                 raise XmlHandlerError(f"Unhandled event: `{event}`.")
+        """Iterate context and push the events to main parser."""
 
         return self.objects[-1][1] if self.objects else None
