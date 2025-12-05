@@ -70,19 +70,13 @@ class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
     def __init__(self, container: ContainerInterface):
         self.container = container
 
-    def base_attrs(self, target: Class) -> List[Attr]:
-        attrs: List[Attr] = []
-        for extension in target.extensions:
-            base = self.container.find(extension.type.qname)
-
-            assert base is not None
-
-            attrs.extend(self.base_attrs(base))
-
-            for attr in base.attrs:
-                attr.parent = base
-                attrs.append(attr)
-
+    def base_attrs(self, target: Class) ->List[Attr]:
+        """TODO: Implement this function"""
+        attrs = []
+        for base_qname in target.extensions:
+            base_class = self.container.find(base_qname)
+            if base_class is not None:
+                attrs.extend(base_class.attrs)
         return attrs
 
     @abc.abstractmethod
