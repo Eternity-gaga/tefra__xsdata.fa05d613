@@ -76,9 +76,6 @@ class Restrictions:
         self.format = self.format or source.format
         self.group = self.group or source.group
 
-        if self.min_occurs is None and source.min_occurs is not None:
-            self.min_occurs = source.min_occurs
-
         if self.max_occurs is None and source.max_occurs is not None:
             self.max_occurs = source.max_occurs
 
