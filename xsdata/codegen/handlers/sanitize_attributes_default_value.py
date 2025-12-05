@@ -89,8 +89,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
                 if src_attr.xml_type is None:
                     src_attr.default = attr.default
                     src_attr.fixed = attr.fixed
-                    attr.default = None
-                    attr.fixed = False
                     return True
         return False
 
