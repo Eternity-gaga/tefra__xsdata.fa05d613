@@ -42,16 +42,16 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         )
 
     def rename_classes(self, classes: List[Class], use_name: bool):
+        total_elements = sum(x.is_element for x in classes)
+        for target in sorted(classes, key=get_name):
+            if not target.is_element or total_elements > 1:
+                self.rename_class(target, use_name)
         """
         Rename all the classes in the list.
 
         Protect classes derived from xs:element if there is only one in
         the list.
         """
-        total_elements = sum(x.is_element for x in classes)
-        for target in sorted(classes, key=get_name):
-            if not target.is_element or total_elements > 1:
-                self.rename_class(target, use_name)
 
     def rename_class(self, target: Class, use_name: bool):
         """Find the next available class identifier, save the original name in
