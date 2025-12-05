@@ -84,9 +84,8 @@ class NodeParser(PushParser):
             if isinstance(item, ElementNode) and qname in item.meta.wrappers:
                 child = cast(XmlNode, WrapperNode(parent=item))
             else:
-                child = item.child(qname, attrs, ns_map, len(objects))
+                pass
         except IndexError:
-            xsi_type = ParserUtils.xsi_type(attrs, ns_map)
 
             # Match element qname directly
             if clazz is None:
@@ -102,11 +101,9 @@ class NodeParser(PushParser):
 
             meta = self.context.fetch(clazz, xsi_type=xsi_type)
             if xsi_type is None or meta.qname == qname:
-                derived_factory = None
+                pass
             else:
                 derived_factory = self.context.class_type.derived_element
-
-            xsi_nil = ParserUtils.xsi_nil(attrs)
 
             child = ElementNode(
                 position=0,
