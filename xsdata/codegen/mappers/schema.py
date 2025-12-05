@@ -155,8 +155,6 @@ class SchemaMapper:
             - unqualified elements return an empty string
             - unqualified attributes return None
         """
-
-        raw_namespace = obj.raw_namespace
         if raw_namespace:
             return raw_namespace
 
