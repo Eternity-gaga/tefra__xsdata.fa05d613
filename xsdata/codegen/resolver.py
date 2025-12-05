@@ -43,8 +43,6 @@ class DependenciesResolver:
     def sorted_classes(self) -> List[Class]:
         """Return an iterator of classes property sorted for generation and
         apply import aliases."""
-
-        result = []
         for name in self.class_list:
             obj = self.class_map.get(name)
             if obj is not None:
