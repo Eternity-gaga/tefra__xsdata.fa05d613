@@ -114,32 +114,14 @@ class XmlVar(MetaMixin):
         "local_name",
     )
 
-    def __init__(
-        self,
-        index: int,
-        name: str,
-        qname: str,
-        types: Sequence[Type],
-        clazz: Optional[Type],
-        init: bool,
-        mixed: bool,
-        factory: Optional[Callable],
-        tokens_factory: Optional[Callable],
-        format: Optional[str],
-        derived: bool,
-        any_type: bool,
-        process_contents: str,
-        required: bool,
-        nillable: bool,
-        sequence: Optional[int],
-        default: Any,
-        xml_type: str,
-        namespaces: Sequence[str],
-        elements: Mapping[str, "XmlVar"],
-        wildcards: Sequence["XmlVar"],
-        wrapper: Optional[str] = None,
-        **kwargs: Any,
-    ):
+    def __init__(self, index: int, name: str, qname: str, types: Sequence[Type],
+        clazz: Optional[Type], init: bool, mixed: bool, factory: Optional[
+        Callable], tokens_factory: Optional[Callable], format: Optional[str],
+        derived: bool, any_type: bool, process_contents: str, required: bool,
+        nillable: bool, sequence: Optional[int], default: Any, xml_type: str,
+        namespaces: Sequence[str], elements: Mapping[str, 'XmlVar'], wildcards:
+        Sequence['XmlVar'], wrapper: Optional[str]=None, **kwargs: Any):
+        """TODO: Implement this function"""
         self.index = index
         self.name = name
         self.qname = qname
@@ -147,7 +129,8 @@ class XmlVar(MetaMixin):
         self.clazz = clazz
         self.init = init
         self.mixed = mixed
-        self.tokens = tokens_factory is not None
+        self.factory = factory
+        self.tokens_factory = tokens_factory
         self.format = format
         self.derived = derived
         self.any_type = any_type
@@ -155,40 +138,24 @@ class XmlVar(MetaMixin):
         self.required = required
         self.nillable = nillable
         self.sequence = sequence
-        self.list_element = factory in (list, tuple)
         self.default = default
         self.namespaces = namespaces
         self.elements = elements
         self.wildcards = wildcards
         self.wrapper = wrapper
-
-        self.factory = factory
-        self.tokens_factory = tokens_factory
-
-        self.namespace_matches: Optional[Dict[str, bool]] = None
-
-        self.is_clazz_union = self.clazz and len(types) > 1
+    
+        # Calculated properties
+        self.tokens = tokens_factory is not None
+        self.list_element = xml_type == XmlType.ELEMENTS
+        self.is_text = xml_type == XmlType.TEXT
+        self.is_element = xml_type == XmlType.ELEMENT
+        self.is_elements = xml_type == XmlType.ELEMENTS
+        self.is_wildcard = xml_type == XmlType.WILDCARD
+        self.is_attribute = xml_type == XmlType.ATTRIBUTE
+        self.is_attributes = xml_type == XmlType.ATTRIBUTES
+        self.namespace_matches = None
+        self.is_clazz_union = clazz is not None and hasattr(clazz, "__origin__") and clazz.__origin__ is Union
         self.local_name = local_name(qname)
-
-        self.is_text = False
-        self.is_element = False
-        self.is_elements = False
-        self.is_wildcard = False
-        self.is_attribute = False
-        self.is_attributes = False
-
-        if xml_type == XmlType.ELEMENTS:
-            self.is_elements = True
-        elif xml_type == XmlType.ELEMENT or self.clazz:
-            self.is_element = True
-        elif xml_type == XmlType.ATTRIBUTE:
-            self.is_attribute = True
-        elif xml_type == XmlType.ATTRIBUTES:
-            self.is_attributes = True
-        elif xml_type == XmlType.WILDCARD:
-            self.is_wildcard = True
-        else:
-            self.is_text = True
 
     @property
     def element_types(self) -> Set[Type]:
