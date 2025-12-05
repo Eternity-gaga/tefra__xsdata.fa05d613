@@ -33,33 +33,6 @@ class ParserUtils:
         return xsi_nil == constants.XML_TRUE if xsi_nil else None
 
     @classmethod
-    def parse_value(
-        cls,
-        value: Any,
-        types: Sequence[Type],
-        default: Optional[Any] = None,
-        ns_map: Optional[Dict] = None,
-        tokens_factory: Optional[Callable] = None,
-        format: Optional[str] = None,
-    ) -> Any:
-        """Convert xml string values to s python primitive type."""
-
-        if value is None:
-            if callable(default):
-                return default() if tokens_factory else None
-
-            return default
-
-        if tokens_factory:
-            value = value if collections.is_array(value) else value.split()
-            return tokens_factory(
-                converter.deserialize(val, types, ns_map=ns_map, format=format)
-                for val in value
-            )
-
-        return converter.deserialize(value, types, ns_map=ns_map, format=format)
-
-    @classmethod
     def normalize_content(cls, value: Optional[str]) -> Optional[str]:
         """
         Normalize element text or tail content.
@@ -77,12 +50,3 @@ class ParserUtils:
         return {
             key: cls.parse_any_attribute(value, ns_map) for key, value in attrs.items()
         }
-
-    @classmethod
-    def parse_any_attribute(cls, value: str, ns_map: Dict) -> str:
-        """Attempt to parse any attribute."""
-        prefix, suffix = text.split(value)
-        if prefix and prefix in ns_map and not suffix.startswith("//"):
-            value = build_qname(ns_map[prefix], suffix)
-
-        return value
