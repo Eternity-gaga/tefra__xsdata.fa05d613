@@ -41,6 +41,8 @@ class ContainerInterface(abc.ABC):
     @abc.abstractmethod
     def extend(self, items: List[Class]):
         """Add a list of classes to the container."""
+        for item in items:
+            self.add(item)
 
     @abc.abstractmethod
     def reset(self, item: Class, qname: str):
