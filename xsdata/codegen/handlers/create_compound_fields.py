@@ -27,7 +27,6 @@ class CreateCompoundFields(RelativeHandlerInterface):
         self.config = container.config.output.compound_fields
 
     def process(self, target: Class):
-        groups = group_by(target.attrs, get_restriction_choice)
         for choice, attrs in groups.items():
             if choice and len(attrs) > 1:
                 if self.config.enabled:
