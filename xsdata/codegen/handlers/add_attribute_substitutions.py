@@ -67,12 +67,12 @@ class AddAttributeSubstitutions(RelativeHandlerInterface):
     def create_substitutions(self):
         """Create reference attributes for all the classes substitutions and
         group them by their fully qualified name."""
-
-        self.substitutions = defaultdict(list)
         for obj in self.container:
             for qname in obj.substitutions:
                 attr = self.create_substitution(obj)
                 self.substitutions[qname].append(attr)
+
+        self.substitutions = defaultdict(list)
 
     @classmethod
     def prepare_substituted(cls, attr: Attr):
