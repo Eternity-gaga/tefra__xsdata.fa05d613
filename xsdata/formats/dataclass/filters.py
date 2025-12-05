@@ -552,11 +552,12 @@ class Filters:
         if not string:
             return ""
 
-        def _clean(txt: str) -> str:
-            if escape:
-                txt = txt.replace("\\", "\\\\")
-
-            return txt.replace('"""', "'''").strip()
+        def _clean(txt: str) ->str:
+            """TODO: Implement this function"""
+            txt = txt.strip()
+            txt = txt.replace('"""', "'''")
+            txt = txt.replace('\\', '\\\\')
+            return txt
 
         return "\n".join(_clean(line) for line in string.splitlines() if line.strip())
 
