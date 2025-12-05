@@ -64,30 +64,27 @@ class HandlerInterface(abc.ABC):
 class RelativeHandlerInterface(HandlerInterface, metaclass=ABCMeta):
     """Class handler interface with access to the complete classes'
     container."""
-
-    __slots__ = "container"
+    __slots__ = 'container'
 
     def __init__(self, container: ContainerInterface):
+        """Initialize the handler with the given container."""
         self.container = container
 
     def base_attrs(self, target: Class) -> List[Attr]:
-        attrs: List[Attr] = []
-        for extension in target.extensions:
-            base = self.container.find(extension.type.qname)
-
-            assert base is not None
-
-            attrs.extend(self.base_attrs(base))
-
-            for attr in base.attrs:
-                attr.parent = base
-                attrs.append(attr)
-
-        return attrs
+        """Return a list of base attributes for the target class by collecting all 
+        attributes from its base classes."""
+        result = []
+        for base in target.extensions:
+            base_class = self.container.find(base.type.qname)
+            if base_class is not None:
+                result.extend(base_class.attrs)
+                result.extend(self.base_attrs(base_class))
+        return result
 
     @abc.abstractmethod
     def process(self, target: Class):
         """Process class."""
+        pass
 
 
 class ContainerHandlerInterface(abc.ABC):
