@@ -222,9 +222,6 @@ class XmlMetaBuilder:
                 f"Dataclass `{clazz.__name__}` includes more than one text node!"
             )
 
-        if counters["undefined"] == 1 and counters[XmlType.TEXT] == 0:
-            return XmlType.TEXT
-
         return XmlType.ELEMENT
 
 
