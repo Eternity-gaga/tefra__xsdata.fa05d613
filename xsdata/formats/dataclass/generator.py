@@ -10,7 +10,7 @@ from xsdata.formats.mixins import AbstractGenerator, GeneratorResult
 from xsdata.models.config import GeneratorConfig
 
 
-class DataclassGenerator(AbstractGenerator):
+class DataclassGenerator():
     """Python dataclasses code generator."""
 
     __slots__ = ("env", "filters")
