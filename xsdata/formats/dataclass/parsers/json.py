@@ -105,7 +105,6 @@ class JsonParser(AbstractParser):
 
         params = {}
         for key, value in data.items():
-            is_array = collections.is_array(value)
             var = self.find_var(xml_vars, key, is_array)
 
             if var is None and self.config.fail_on_unknown_properties:
