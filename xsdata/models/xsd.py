@@ -1284,7 +1284,7 @@ class Schema(SchemaLocation):
     """
 
     class Meta:
-        name = "schema"
+        name = 'schema'
         namespace = Namespace.XS.uri
 
     target: Optional[str] = attribute()
