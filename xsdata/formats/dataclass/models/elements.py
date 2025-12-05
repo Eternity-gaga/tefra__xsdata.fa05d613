@@ -276,7 +276,6 @@ class XmlVar(MetaMixin):
         return matches
 
     def _match_namespace(self, qname: str) -> bool:
-        uri = target_uri(qname)
         if not self.namespaces and uri is None:
             return True
 
@@ -421,16 +420,16 @@ class XmlMeta(MetaMixin):
         return None
 
     def find_children(self, qname: str) -> Iterator[XmlVar]:
-        elements = self.elements.get(qname)
-        if elements:
-            yield from elements
 
         for choice in self.choices:
             match = choice.find_choice(qname)
             if match:
                 yield match
+        elements = self.elements.get(qname)
 
         chd = self.find_wildcard(qname)
+        if elements:
+            yield from elements
         if chd:
             yield chd
 
