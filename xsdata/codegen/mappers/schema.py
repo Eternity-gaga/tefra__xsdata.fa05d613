@@ -207,35 +207,27 @@ class SchemaMapper:
         )
 
     @classmethod
-    def build_class_attribute(
-        cls,
-        target: Class,
-        obj: ElementBase,
-        parent_restrictions: Restrictions,
-    ):
+    def build_class_attribute(cls, target: Class, obj: ElementBase,
+        parent_restrictions: Restrictions):
         """Generate and append an attribute field to the target class."""
-
-        target.ns_map.update(obj.ns_map)
+        """TODO: Implement this function"""
         types = cls.build_class_attribute_types(target, obj)
         restrictions = Restrictions.from_element(obj)
+        restrictions.merge(parent_restrictions)
 
-        if obj.class_name in (Tag.ELEMENT, Tag.ANY, Tag.GROUP):
-            restrictions.merge(parent_restrictions)
-
-        name = obj.real_name
-        target.attrs.append(
-            Attr(
-                index=obj.index,
-                name=name,
-                default=obj.default_value,
-                fixed=obj.is_fixed,
-                types=types,
-                tag=obj.class_name,
-                help=obj.display_help,
-                namespace=cls.element_namespace(obj, target.target_namespace),
-                restrictions=restrictions,
-            )
+        attr = Attr(
+            name=obj.real_name,
+            types=types,
+            tag=obj.class_name,
+            namespace=cls.element_namespace(obj, target.target_namespace),
+            help=obj.display_help,
+            default=obj.default_value,
+            fixed=obj.is_fixed,
+            restrictions=restrictions,
+            index=len(target.attrs),
         )
+
+        target.attrs.append(attr)
 
     @classmethod
     def build_class_attribute_types(
