@@ -90,10 +90,9 @@ class FormType(Enum):
 
 class Mode(Enum):
     """OpenContent mode types."""
-
-    NONE = "none"
-    SUFFIX = "suffix"
-    INTERLEAVE = "interleave"
+    NONE = 'none'
+    SUFFIX = 'suffix'
+    INTERLEAVE = 'interleave'
 
 
 class DataType(Enum):
