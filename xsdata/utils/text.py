@@ -203,16 +203,14 @@ for i in range(0x20):
     ESCAPE_DCT.setdefault(chr(i), f"\\u{i:04x}")
 
 
-def escape_string(value: str) -> str:
+def escape_string(value: str) ->str:
     """
     Escape a string for code generation.
 
     Source: json.encoder.py_encode_basestring
     """
-
-    def replace(match: Match) -> str:
+    def replace(match: Match[str]) -> str:
         return ESCAPE_DCT[match.group(0)]
-
     return ESCAPE.sub(replace, value)
 
 
