@@ -84,7 +84,7 @@ class ConverterFactory:
         )
         return value
 
-    def serialize(self, value: Any, **kwargs: Any) -> Any:
+    def serialize(self, value: Any, **kwargs: Any) ->Any:
         """
         Convert the given value to string, ignore None values.
 
@@ -94,10 +94,11 @@ class ConverterFactory:
             return None
 
         if isinstance(value, list):
-            return " ".join(self.serialize(val, **kwargs) for val in value)
+            return " ".join(
+                str(self.value_converter(item).serialize(item, **kwargs)) for item in value
+            )
 
-        instance = self.value_converter(value)
-        return instance.serialize(value, **kwargs)
+        return self.value_converter(value).serialize(value, **kwargs)
 
     def test(
         self,
