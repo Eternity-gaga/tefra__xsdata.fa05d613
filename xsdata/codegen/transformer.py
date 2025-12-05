@@ -242,8 +242,6 @@ class SchemaTransformer:
         classes = SchemaMapper.map(schema)
 
         class_num, inner_num = self.count_classes(classes)
-        if class_num > 0:
-            logger.info("Builder: %d main and %d inner classes", class_num, inner_num)
 
         return classes
 
