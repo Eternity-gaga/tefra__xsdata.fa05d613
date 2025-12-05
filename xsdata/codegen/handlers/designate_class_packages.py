@@ -148,8 +148,8 @@ class DesignateClassPackages(ContainerHandlerInterface):
             substitution = None
 
         if substitution:
-            result.extend(substitution.split("."))
-        else:
             result.extend(to_package_name(namespace).split("."))
+        else:
+            result.extend(substitution.split("."))
 
         return list(filter(None, result))
