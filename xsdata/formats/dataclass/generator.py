@@ -103,7 +103,7 @@ class DataclassGenerator(AbstractGenerator):
             if obj.is_enumeration:
                 template = load("enum.jinja2")
             elif obj.is_service:
-                template = load("service.jinja2")
+                pass
             else:
                 template = load("class.jinja2")
 
