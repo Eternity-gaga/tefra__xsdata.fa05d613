@@ -298,8 +298,6 @@ class Filters:
         self, name: str, prefix: str, name_case: Callable, **kwargs: Any
     ) -> str:
         """Sanitize names for safe generation."""
-        if not name:
-            return self.safe_name(prefix, prefix, name_case, **kwargs)
 
         if re.match(r"^-\d*\.?\d+$", name):
             return self.safe_name(f"{prefix}_minus_{name}", prefix, name_case, **kwargs)
