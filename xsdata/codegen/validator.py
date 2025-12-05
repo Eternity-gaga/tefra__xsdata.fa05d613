@@ -118,10 +118,13 @@ class ClassValidator:
         return None
 
     @classmethod
-    def find_circular_group(cls, target: Class) -> Optional[Attr]:
+    def find_circular_group(cls, target: Class) ->Optional[Attr]:
         """Search for any target class attributes that is a circular
         reference."""
-        return ClassUtils.find_attr(target, target.name)
+        for attr in target.attrs:
+            if attr.types and attr.types[0].name == target.name:
+                return attr
+        return None
 
     @classmethod
     def merge_global_types(cls, classes: List[Class]):
