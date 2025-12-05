@@ -375,25 +375,23 @@ class DefinitionsMapper:
         }
 
     @classmethod
-    def build_attr(
-        cls,
-        name: str,
-        qname: str,
-        native: bool = False,
-        forward: bool = False,
-        namespace: Optional[str] = None,
-        default: Optional[str] = None,
-    ) -> Attr:
+    def build_attr(cls, name: str, qname: str, native: bool=False, forward:
+        bool=False, namespace: Optional[str]=None, default: Optional[str]=None
+        ) ->Attr:
         """Builder method for attributes."""
-        occurs = 1 if default is not None else None
-        if native:
-            namespace = ""
+        restrictions = Restrictions()
+        if default is not None:
+            restrictions.default = default
+
+        attr_type = AttrType(
+            qname=qname,
+            native=native,
+            forward=forward
+        )
 
         return Attr(
-            tag=Tag.ELEMENT,
             name=name,
+            types=[attr_type],
             namespace=namespace,
-            default=default,
-            types=[AttrType(qname=qname, forward=forward, native=native)],
-            restrictions=Restrictions(min_occurs=occurs, max_occurs=occurs),
+            restrictions=restrictions
         )
