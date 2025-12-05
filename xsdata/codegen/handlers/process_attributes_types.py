@@ -15,8 +15,9 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
     __slots__ = "dependencies"
 
     def __init__(self, container: ContainerInterface):
-        super().__init__(container)
-        self.dependencies: Dict = {}
+        """Initialize the attribute type processor with a container and dependencies cache."""
+        self.container = container
+        self.dependencies = {}
 
     def process(self, target: Class):
         """Process the given class attributes and their types."""
