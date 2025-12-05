@@ -61,7 +61,8 @@ class ConverterFactory:
     __slots__ = ("registry",)
 
     def __init__(self):
-        self.registry: Dict[Type, Converter] = {}
+        """Initialize the converter factory with an empty registry."""
+        self.registry = {}
 
     def deserialize(self, value: Any, types: Sequence[Type], **kwargs: Any) -> Any:
         """
