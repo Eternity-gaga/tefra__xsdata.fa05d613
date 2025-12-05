@@ -114,25 +114,56 @@ class DesignateClassPackages(ContainerHandlerInterface):
             cls.assign(obj.inner, package, module)
 
     @classmethod
-    def group_common_paths(cls, paths: Iterable[str]) -> List[List[str]]:
-        prev = ""
-        index = 0
-        groups = defaultdict(list)
-        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
-
-        for path in sorted(paths):
-            if path.startswith(common_schemas_dir):
-                groups[0].append(path)
-            else:
-                path_parsed = urlparse(path)
-                common_path = os.path.commonpath((prev, path))
-                if not common_path or common_path == path_parsed.scheme:
-                    index += 1
-
-                prev = path
-                groups[index].append(path)
-
-        return list(groups.values())
+    def group_common_paths(cls, paths: Iterable[str]) ->List[List[str]]:
+        """Group file paths by their common parent directories."""
+        path_list = list(paths)
+        if not path_list:
+            return []
+    
+        # Normalize all paths to use forward slashes and remove trailing slashes
+        normalized_paths = [os.path.normpath(p).replace(os.sep, '/') for p in path_list]
+    
+        # Create a dictionary to map each directory to the paths that contain it
+        dir_groups = defaultdict(list)
+        for path in normalized_paths:
+            dir_parts = path.split('/')
+            # For each possible parent directory level
+            for i in range(1, len(dir_parts)):
+                parent_dir = '/'.join(dir_parts[:i])
+                dir_groups[parent_dir].append(path)
+    
+        # Now group paths that share the same common directories
+        grouped = []
+        used_paths = set()
+    
+        # Sort directory groups by length (longest paths first) to get most specific matches first
+        for dir_path in sorted(dir_groups.keys(), key=lambda x: -len(x.split('/'))):
+            current_group = []
+            for path in dir_groups[dir_path]:
+                if path not in used_paths:
+                    current_group.append(path)
+                    used_paths.add(path)
+            if current_group:
+                grouped.append(current_group)
+    
+        # Handle any remaining paths that weren't grouped (shouldn't happen but just in case)
+        remaining_paths = [p for p in normalized_paths if p not in used_paths]
+        if remaining_paths:
+            grouped.append(remaining_paths)
+    
+        # Convert back to original path format (with original separators)
+        result = []
+        for group in grouped:
+            original_group = []
+            for norm_path in group:
+                # Find the original path that matches this normalized path
+                for orig_path in path_list:
+                    if os.path.normpath(orig_path).replace(os.sep, '/') == norm_path:
+                        original_group.append(orig_path)
+                        break
+            result.append(original_group)
+    
+        return result
 
     def combine_ns_package(self, namespace: Optional[str]) -> List[str]:
         result = self.container.config.output.package.split(".")
