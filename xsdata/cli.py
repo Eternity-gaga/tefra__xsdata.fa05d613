@@ -95,10 +95,16 @@ def init_config(**kwargs: Any):
 )
 def download(source: str, output: str):
     """Download a schema or a definition locally with all its dependencies."""
-    downloader = Downloader(output=Path(output).resolve())
-    downloader.wget(source)
-
-    handler.emit_warnings()
+    try:
+        downloader = Downloader()
+        output_path = Path(output)
+        downloader.download(source, output_path)
+        logger.info("Successfully downloaded %s to %s", source, output_path)
+    except Exception as e:
+        logger.error("Failed to download %s: %s", source, str(e))
+        raise click.ClickException(f"Download failed: {str(e)}") from e
+    finally:
+        handler.emit_warnings()
 
 
 @cli.command("generate")
