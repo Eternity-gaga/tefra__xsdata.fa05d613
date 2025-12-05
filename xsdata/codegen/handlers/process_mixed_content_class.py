@@ -18,20 +18,11 @@ class ProcessMixedContentClass(HandlerInterface):
     __slots__ = ()
 
     def process(self, target: Class):
-        if not target.is_mixed:
-            return
 
         attrs = []
         choices = []
         for attr in list(target.attrs):
-            if attr.is_attribute:
-                attrs.append(attr)
-            elif not attr.is_any_type:
-                choice = attr.clone()
-                choice.restrictions.min_occurs = None
-                choice.restrictions.max_occurs = None
-                choice.restrictions.sequence = None
-                choices.append(choice)
+            pass
 
         wildcard = Attr(
             name="content",
