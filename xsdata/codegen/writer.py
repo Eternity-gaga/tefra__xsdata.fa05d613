@@ -70,7 +70,6 @@ class CodeWriter:
         cls.generators.pop(name)
 
     def ruff_code(self, src_code: str, file_path: Path) -> str:
-        """Run ruff format on the src code."""
         commands = [
             [
                 "ruff",
@@ -81,6 +80,7 @@ class CodeWriter:
                 str(self.generator.config.output.max_line_length),
             ],
         ]
+        """Run ruff format on the src code."""
         try:
             src_code_encoded = src_code.encode()
             for command in commands:
