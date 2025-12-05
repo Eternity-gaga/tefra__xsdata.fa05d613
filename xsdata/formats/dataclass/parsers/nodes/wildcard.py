@@ -22,15 +22,6 @@ class WildcardNode(XmlNode):
 
     __slots__ = "var", "attrs", "ns_map", "position", "factory"
 
-    def __init__(
-        self, var: XmlVar, attrs: Dict, ns_map: Dict, position: int, factory: Type
-    ):
-        self.var = var
-        self.attrs = attrs
-        self.ns_map = ns_map
-        self.position = position
-        self.factory = factory
-
     def bind(
         self, qname: str, text: Optional[str], tail: Optional[str], objects: List
     ) -> bool:
@@ -54,15 +45,6 @@ class WildcardNode(XmlNode):
             objects.append((self.var.qname, text))
 
         return True
-
-    @classmethod
-    def fetch_any_children(cls, position: int, objects: List) -> List:
-        """Fetch the children of a wildcard node."""
-        children = [value for _, value in objects[position:]]
-
-        del objects[position:]
-
-        return children
 
     def child(self, qname: str, attrs: Dict, ns_map: Dict, position: int) -> XmlNode:
         return WildcardNode(
