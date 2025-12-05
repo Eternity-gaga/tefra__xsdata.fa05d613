@@ -26,33 +26,6 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
             if len(classes) > 1:
                 self.rename_classes(classes, use_name)
 
-    def should_use_names(self) -> bool:
-        """
-        Determine if we should be using names or qualified names to detect
-        collisions.
-
-        Strict unique names:
-        - Single package
-        - Clustered packages
-        - All classes have the same source location.
-        """
-        return (
-            self.container.config.output.structure_style in REQUIRE_UNIQUE_NAMES
-            or len(set(map(get_location, self.container))) == 1
-        )
-
-    def rename_classes(self, classes: List[Class], use_name: bool):
-        """
-        Rename all the classes in the list.
-
-        Protect classes derived from xs:element if there is only one in
-        the list.
-        """
-        total_elements = sum(x.is_element for x in classes)
-        for target in sorted(classes, key=get_name):
-            if not target.is_element or total_elements > 1:
-                self.rename_class(target, use_name)
-
     def rename_class(self, target: Class, use_name: bool):
         """Find the next available class identifier, save the original name in
         the class metadata and update the class qualified name and all classes
@@ -99,17 +72,3 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
 
         for inner in target.inner:
             self.rename_class_dependencies(inner, reference, replace)
-
-    def rename_attr_dependencies(self, attr: Attr, reference: int, replace: str):
-        """Search and replace the old qualified attribute type name with the
-        new one in the attr types, choices and default value."""
-        for attr_type in attr.types:
-            if attr_type.reference == reference:
-                attr_type.qname = replace
-
-                if isinstance(attr.default, str) and attr.default.startswith("@enum@"):
-                    members = text.suffix(attr.default, "::")
-                    attr.default = f"@enum@{replace}::{members}"
-
-        for choice in attr.choices:
-            self.rename_attr_dependencies(choice, reference, replace)
