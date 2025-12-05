@@ -621,31 +621,84 @@ class XmlPeriod(UserString):
         return self._period.offset
 
     @classmethod
-    def _parse_period(cls, value: str) -> TimePeriod:
-        year = month = day = offset = None
-        if value.startswith("---"):
-            day, offset = parse_date_args(value, DateFormat.G_DAY)
-        elif value.startswith("--"):
-            # Bogus format --MM--, --05---05:00
-            if value[4:6] == "--":
-                value = value[:4] + value[6:]
-
-            if len(value) in (4, 5, 10):  # fixed lengths with/out timezone
-                month, offset = parse_date_args(value, DateFormat.G_MONTH)
+    def _parse_period(cls, value: str) ->TimePeriod:
+        """Parse XML period string into its components.
+    
+        Args:
+            value: The period string in one of the supported formats:
+                - gDay: ---%d%z
+                - gMonth: --%m%z
+                - gYear: %Y%z
+                - gMonthDay: --%m-%d%z
+                - gYearMonth: %Y-%m%z
+    
+        Returns:
+            TimePeriod: A named tuple containing the parsed components.
+        """
+        if not value:
+            raise ValueError("Empty period value")
+    
+        # Parse timezone offset if present
+        offset = None
+        if value.endswith('Z'):
+            offset = 0
+            value = value[:-1]
+        elif '+' in value or '-' in value:
+            # Find the last + or - which should be the timezone separator
+            tz_pos = max(value.rfind('+'), value.rfind('-'))
+            if tz_pos > 0:  # Must not be first character
+                offset_str = value[tz_pos:]
+                try:
+                    if ':' in offset_str:
+                        hours, minutes = map(int, offset_str[1:].split(':'))
+                        offset = hours * 60 + minutes
+                    else:
+                        # Assume format like +0200
+                        hours = int(offset_str[1:3])
+                        minutes = int(offset_str[3:5]) if len(offset_str) > 3 else 0
+                        offset = hours * 60 + minutes
+                    if offset_str[0] == '-':
+                        offset = -offset
+                    value = value[:tz_pos]
+                except (ValueError, IndexError):
+                    pass  # Invalid offset format, treat as no offset
+    
+        # Parse the date components
+        year = month = day = None
+    
+        if value.startswith('---'):
+            # gDay format: ---DD
+            try:
+                day = int(value[3:])
+            except ValueError:
+                raise ValueError(f"Invalid gDay format: {value}")
+        elif value.startswith('--'):
+            if '-' in value[2:]:
+                # gMonthDay format: --MM-DD
+                try:
+                    month, day = map(int, value[2:].split('-', 1))
+                except ValueError:
+                    raise ValueError(f"Invalid gMonthDay format: {value}")
             else:
-                month, day, offset = parse_date_args(value, DateFormat.G_MONTH_DAY)
+                # gMonth format: --MM
+                try:
+                    month = int(value[2:])
+                except ValueError:
+                    raise ValueError(f"Invalid gMonth format: {value}")
         else:
-            end = len(value)
-            if value.find(":") > -1:  # offset
-                end -= 6
-
-            if value[:end].rfind("-") > 3:  # Minimum position for month sep
-                year, month, offset = parse_date_args(value, DateFormat.G_YEAR_MONTH)
+            if '-' in value:
+                # gYearMonth format: YYYY-MM
+                try:
+                    year, month = map(int, value.split('-', 1))
+                except ValueError:
+                    raise ValueError(f"Invalid gYearMonth format: {value}")
             else:
-                year, offset = parse_date_args(value, DateFormat.G_YEAR)
-
-        validate_date(0, month or 1, day or 1)
-
+                # gYear format: YYYY
+                try:
+                    year = int(value)
+                except ValueError:
+                    raise ValueError(f"Invalid gYear format: {value}")
+    
         return TimePeriod(year=year, month=month, day=day, offset=offset)
 
     def as_dict(self) -> Dict:
