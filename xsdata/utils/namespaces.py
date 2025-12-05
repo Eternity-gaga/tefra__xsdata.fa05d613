@@ -121,13 +121,6 @@ NCNAME_PUNCTUATION = {"\u00B7", "\u0387", ".", "-", "_"}
 
 
 def is_ncname(name: Optional[str]) -> bool:
-    """Verify given string is a valid ncname."""
-    if not name:
-        return False
-
-    char = name[0]
-    if not char.isalpha() and char != "_":
-        return False
 
     for char in name[1:]:
         if char.isalpha() or char.isdigit() or char in NCNAME_PUNCTUATION:
@@ -136,6 +129,13 @@ def is_ncname(name: Optional[str]) -> bool:
             return False
 
     return True
+    """Verify given string is a valid ncname."""
+    if not char.isalpha() and char != "_":
+        return False
+    if not name:
+        return False
+
+    char = name[0]
 
 
 def is_uri(uri: Optional[str]) -> bool:
