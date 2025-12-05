@@ -338,13 +338,6 @@ class XmlSerializer(AbstractSerializer):
         while index < stop:
             var = attrs[index]
 
-            if var.sequence is None:
-                value = getattr(obj, var.name)
-                if value is not None or var.nillable:
-                    yield var, value
-                index += 1
-                continue
-
             indices = range(index, stop)
             end = next(
                 i for i in indices[::-1] if attrs[i].sequence == var.sequence
