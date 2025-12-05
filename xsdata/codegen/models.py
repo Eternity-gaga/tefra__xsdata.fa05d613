@@ -319,11 +319,12 @@ class Attr:
         """Return the xml node type this attribute is mapped to."""
         return xml_type_map.get(self.tag)
 
-    def clone(self) -> "Attr":
+    def clone(self) ->'Attr':
         """Return a deep cloned instance."""
         return replace(
             self,
-            types=[x.clone() for x in self.types],
+            types=[tp.clone() for tp in self.types],
+            choices=[choice.clone() for choice in self.choices],
             restrictions=self.restrictions.clone(),
         )
 
