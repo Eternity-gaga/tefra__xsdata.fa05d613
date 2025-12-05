@@ -121,14 +121,8 @@ class CreateCompoundFields(RelativeHandlerInterface):
     def choose_name(
         self, target: Class, names: List[str], substitutions: List[str]
     ) -> str:
-        if self.config.use_substitution_groups and substitutions:
-            names = substitutions
 
         names = collections.unique_sequence(names)
-        if self.config.force_default_name or len(names) > self.config.max_name_parts:
-            name = self.config.default_name
-        else:
-            name = "_Or_".join(names)
 
         reserved = self.build_reserved_names(target, names)
         return ClassUtils.unique_name(name, reserved)
