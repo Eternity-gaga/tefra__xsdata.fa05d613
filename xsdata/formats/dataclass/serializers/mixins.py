@@ -235,9 +235,6 @@ class XmlWriter:
         if not is_nil:
             self.attrs.pop(XSI_NIL, None)
 
-        for name in self.attrs:
-            self.add_namespace(name[0])
-
         self.reset_default_namespace()
         self.start_namespaces()
 
@@ -262,16 +259,11 @@ class XmlWriter:
         except IndexError:
             parent_ns_map = EMPTY_MAP
 
-        for prefix, uri in self.ns_map.items():
-            if parent_ns_map.get(prefix) != uri:
-                prefixes.append(prefix)
-                self.handler.startPrefixMapping(prefix, uri)
-
     def reset_default_namespace(self):
         """Reset the default namespace if exists and the current pending tag is
         not qualified."""
         if self.pending_tag and not self.pending_tag[0] and None in self.ns_map:
-            self.ns_map[None] = ""
+            pass
 
     @classmethod
     def is_xsi_type(cls, key: str, value: Any) -> bool:

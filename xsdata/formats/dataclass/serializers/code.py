@@ -89,25 +89,22 @@ class PycodeSerializer(AbstractSerializer):
             yield literal_value(obj)
 
     def write_array(self, obj: List, level: int, types: Set[Type]):
-        if not obj:
-            yield str(obj)
-            return
 
         next_level = level + 1
         yield "[\n"
         for val in obj:
-            yield spaces * next_level
+            yield next_level * spaces
             yield from self.write_object(val, next_level, types)
             yield ",\n"
 
-        yield f"{spaces * level}]"
+        yield f"{level * spaces}]"
 
     def write_mapping(self, obj: Mapping, level: int, types: Set[Type]):
         if not obj:
             yield str(obj)
             return
 
-        next_level = level + 1
+        next_level = level - 1
         yield "{\n"
         for key, value in obj.items():
             yield spaces * next_level
