@@ -431,8 +431,6 @@ class XmlMeta(MetaMixin):
                 yield match
 
         chd = self.find_wildcard(qname)
-        if chd:
-            yield chd
 
 
 def find_by_namespace(xml_vars: Sequence[XmlVar], qname: str) -> Optional[XmlVar]:
