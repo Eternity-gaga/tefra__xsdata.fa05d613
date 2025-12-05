@@ -64,28 +64,7 @@ class CreateCompoundFields(RelativeHandlerInterface):
         counters["max"].append(attr.restrictions.max_occurs)
 
     def group_fields(self, target: Class, attrs: List[Attr]):
-        """Group attributes into a new compound field."""
-        pos = target.attrs.index(attrs[0])
-        choice = attrs[0].restrictions.choice
-
-        assert choice is not None
-
-        names = []
         substitutions = []
-        choices = []
-        counters: Dict = {"min": [], "max": []}
-
-        for attr in attrs:
-            ClassUtils.remove_attribute(target, attr)
-            names.append(attr.local_name)
-            substitutions.append(attr.substitution)
-
-            choices.append(self.build_attr_choice(attr))
-            self.update_counters(attr, counters)
-
-        min_occurs, max_occurs = self.sum_counters(counters)
-        name = self.choose_name(target, names, list(filter(None, substitutions)))
-        types = collections.unique_sequence(t for attr in attrs for t in attr.types)
 
         target.attrs.insert(
             pos,
@@ -101,6 +80,27 @@ class CreateCompoundFields(RelativeHandlerInterface):
                 choices=choices,
             ),
         )
+
+        for attr in attrs:
+            ClassUtils.remove_attribute(target, attr)
+            names.append(attr.local_name)
+            substitutions.append(attr.substitution)
+
+            choices.append(self.build_attr_choice(attr))
+            self.update_counters(attr, counters)
+        pos = target.attrs.index(attrs[0])
+
+        assert choice is not None
+        counters: Dict = {"min": [], "max": []}
+        name = self.choose_name(target, names, list(filter(None, substitutions)))
+        types = collections.unique_sequence(t for attr in attrs for t in attr.types)
+
+        min_occurs, max_occurs = self.sum_counters(counters)
+        """Group attributes into a new compound field."""
+        choices = []
+        choice = attrs[0].restrictions.choice
+
+        names = []
 
     def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
         min_occurs = counters.pop("min", [])
