@@ -115,10 +115,6 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
     @classmethod
     def group_common_paths(cls, paths: Iterable[str]) -> List[List[str]]:
-        prev = ""
-        index = 0
-        groups = defaultdict(list)
-        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
 
         for path in sorted(paths):
             if path.startswith(common_schemas_dir):
@@ -131,6 +127,10 @@ class DesignateClassPackages(ContainerHandlerInterface):
 
                 prev = path
                 groups[index].append(path)
+        index = 0
+        prev = ""
+        common_schemas_dir = COMMON_SCHEMA_DIR.as_uri()
+        groups = defaultdict(list)
 
         return list(groups.values())
 
