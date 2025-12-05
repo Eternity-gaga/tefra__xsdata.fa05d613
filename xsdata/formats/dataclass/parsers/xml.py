@@ -39,17 +39,13 @@ class UserXmlParser(NodeParser):
     handler: Type[XmlHandler] = field(default=default_handler())
     emit_cache: Dict = field(init=False, default_factory=dict)
 
-    def start(
-        self,
-        clazz: Optional[Type],
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        attrs: Dict,
-        ns_map: Dict,
-    ):
-        super().start(clazz, queue, objects, qname, attrs, ns_map)
-        self.emit_event(EventType.START, qname, attrs=attrs)
+    def start(self, clazz: Optional[Type], queue: List[XmlNode], objects: List[
+        Parsed], qname: str, attrs: Dict, ns_map: Dict):
+        """TODO: Implement this function"""
+        result = super().start(clazz, queue, objects, qname, attrs, ns_map)
+        if result and objects:
+            self.emit_event(EventType.START, qname, obj=objects[-1][1])
+        return result
 
     def end(
         self,
