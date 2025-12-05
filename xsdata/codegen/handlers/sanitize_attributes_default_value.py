@@ -41,8 +41,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
             attr.default = ""
 
     def process_types(self, target: Class, attr: Attr):
-        if self.is_valid_external_value(target, attr):
-            return
 
         if self.is_valid_native_value(target, attr):
             return
