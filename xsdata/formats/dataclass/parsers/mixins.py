@@ -135,8 +135,6 @@ class XmlHandler:
 
             if not ns_map:
                 return parent_ns_map
-
-            result = parent_ns_map.copy() if parent_ns_map else {}
         else:
             result = {}
 
