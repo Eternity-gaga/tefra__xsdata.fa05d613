@@ -74,9 +74,16 @@ class ElementBase:
         return getattr(self, "abstract", False)
 
     @property
-    def is_property(self) -> bool:
+    def is_property(self) ->bool:
         """Return whether this element is qualified to be a class property."""
-        return False
+        if self.is_ref or self.is_wildcard or self.is_abstract:
+            return False
+    
+        try:
+            self.real_name
+            return True
+        except SchemaValueError:
+            return False
 
     @property
     def is_fixed(self) -> bool:
