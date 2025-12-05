@@ -52,11 +52,6 @@ class Restrictions:
     path: List[Tuple[str, int, int, int]] = field(default_factory=list)
 
     @property
-    def is_list(self) -> bool:
-        """Return true if max occurs property is larger than one."""
-        return self.max_occurs is not None and self.max_occurs > 1
-
-    @property
     def is_optional(self) -> bool:
         """Return true if min occurs property equals zero."""
         return self.min_occurs == 0
@@ -64,23 +59,6 @@ class Restrictions:
     @property
     def is_prohibited(self) -> bool:
         return self.max_occurs == 0
-
-    def merge(self, source: "Restrictions"):
-        """Update properties from another instance."""
-        self.update(source)
-
-        self.path = source.path + self.path
-        self.sequence = self.sequence or source.sequence
-        self.choice = self.choice or source.choice
-        self.tokens = self.tokens or source.tokens
-        self.format = self.format or source.format
-        self.group = self.group or source.group
-
-        if self.min_occurs is None and source.min_occurs is not None:
-            self.min_occurs = source.min_occurs
-
-        if self.max_occurs is None and source.max_occurs is not None:
-            self.max_occurs = source.max_occurs
 
     def update(self, source: "Restrictions"):
         keys = (
