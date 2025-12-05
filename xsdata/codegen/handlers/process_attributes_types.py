@@ -40,7 +40,6 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
         attr if it's a text node."""
         if attr.xml_type is None:
             if target.default is not None and attr.default is None:
-                attr.default = target.default
                 attr.fixed = target.fixed
 
             if target.nillable:
