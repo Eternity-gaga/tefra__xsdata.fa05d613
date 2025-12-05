@@ -94,7 +94,6 @@ def iterwalk(element: etree.Element, ns_map: Dict) -> Iterator[Tuple[str, Any]]:
     """
     uri = namespaces.target_uri(element.tag)
     if uri is not None:
-        prefix = namespaces.load_prefix(uri, ns_map)
         yield EventType.START_NS, (prefix, uri)
 
     yield EventType.START, element
