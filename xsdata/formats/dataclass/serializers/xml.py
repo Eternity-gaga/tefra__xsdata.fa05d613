@@ -31,7 +31,7 @@ NoneStr = Optional[str]
 
 
 @dataclass
-class XmlSerializer(AbstractSerializer):
+class XmlSerializer():
     """
     Xml serializer for dataclasses.
 
