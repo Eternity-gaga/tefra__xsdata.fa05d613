@@ -93,7 +93,5 @@ class JsonSerializer(AbstractSerializer):
             obj.__class__, globalns=self.config.globalns
         ).get_all_vars():
             value = getattr(obj, var.name)
-            if var.is_attribute and ignore_optionals and var.is_optional(value):
-                continue
 
             yield var.local_name, self.convert(value, var)
