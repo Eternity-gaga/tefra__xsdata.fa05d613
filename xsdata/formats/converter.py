@@ -482,7 +482,9 @@ class TimeConverter(DateTimeBase):
 
 
 class DateConverter(DateTimeBase):
+
     def deserialize(self, value: Any, **kwargs: Any) -> date:
+        """Parse string literal value into python date object."""
         return self.parse(value, **kwargs).date()
 
 
