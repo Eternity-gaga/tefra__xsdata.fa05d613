@@ -8,7 +8,6 @@ from xsdata.utils import collections
 
 class MergeAttributes(HandlerInterface):
     """Merge same type attributes and their restrictions."""
-
     __slots__ = ()
 
     @classmethod
@@ -26,37 +25,37 @@ class MergeAttributes(HandlerInterface):
 
     @classmethod
     def filter_duplicate_attrs(cls, target: Class):
-        attrs = collections.unique_sequence(target.attrs, key="default")
-        target.attrs = attrs
+        """Filter out duplicate attributes for enumerations."""
+        unique = collections.unique_sequence(target.attrs, key="name")
+        target.attrs.clear()
+        target.attrs.extend(unique)
 
     @classmethod
     def merge_duplicate_attrs(self, target: Class):
-        result: List[Attr] = []
-        for attr in target.attrs:
-            pos = collections.find(result, attr)
-            existing = result[pos] if pos > -1 else None
+        """Merge duplicate attributes with their restrictions and types."""
+        groups = collections.group_by(target.attrs, key="name")
+        target.attrs.clear()
 
-            if not existing:
-                result.append(attr)
-            elif not (attr.is_attribute or attr.is_enumeration):
-                existing.help = existing.help or attr.help
+        for attrs in groups.values():
+            if len(attrs) == 1:
+                target.attrs.append(attrs[0])
+                continue
 
-                e_res = existing.restrictions
-                a_res = attr.restrictions
+            attr = Attr(
+                name=attrs[0].name,
+                index=attrs[0].index,
+                types=[],
+                tag=attrs[0].tag,
+                namespace=attrs[0].namespace,
+                help=attrs[0].help,
+            )
 
-                min_occurs = e_res.min_occurs or 0
-                max_occurs = e_res.max_occurs or 1
-                attr_min_occurs = a_res.min_occurs or 0
-                attr_max_occurs = a_res.max_occurs or 1
+            for item in attrs:
+                attr.types.extend(item.types)
+                if item.restrictions:
+                    if not attr.restrictions:
+                        attr.restrictions = {}
+                    attr.restrictions.update(item.restrictions)
 
-                e_res.min_occurs = min(min_occurs, attr_min_occurs)
-                e_res.max_occurs = max_occurs + attr_max_occurs
-
-                if a_res.sequence is not None:
-                    e_res.sequence = a_res.sequence
-
-                existing.fixed = False
-                existing.types.extend(attr.types)
-
-        target.attrs = result
-        ClassUtils.cleanup_class(target)
+            ClassUtils.normalize_types(attr)
+            target.attrs.append(attr)
