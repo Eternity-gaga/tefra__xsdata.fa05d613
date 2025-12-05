@@ -359,15 +359,6 @@ class XmlMeta(MetaMixin):
         self.mixed_content = any(wildcard.mixed for wildcard in self.wildcards)
         self.wrappers = wrappers
 
-    @property
-    def element_types(self) -> Set[Type]:
-        return {
-            tp
-            for elements in self.elements.values()
-            for element in elements
-            for tp in element.types
-        }
-
     def get_element_vars(self) -> List[XmlVar]:
         result = list(
             itertools.chain(self.wildcards, self.choices, *self.elements.values())
