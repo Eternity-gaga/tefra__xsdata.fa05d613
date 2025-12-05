@@ -148,11 +148,6 @@ class SchemaParser(UserXmlParser):
         if isinstance(obj, xsd.OpenContent) and obj.any and obj.mode == Mode.SUFFIX:
             obj.any.index = sys.maxsize
 
-    def end_restriction(self, obj: T):
-        """Set the open content if any to the given restriction."""
-        if isinstance(obj, xsd.Restriction) and not obj.open_content:
-            obj.open_content = self.default_open_content
-
     def set_schema_forms(self, obj: xsd.Schema):
         """
         Set the default form type for elements and attributes.
@@ -199,20 +194,6 @@ class SchemaParser(UserXmlParser):
         path."""
 
         return urljoin(self.location, location) if self.location and location else None
-
-    def resolve_local_path(
-        self, location: Optional[str], namespace: Optional[str]
-    ) -> Optional[str]:
-        """Resolve the given namespace to one of the local standard schemas or
-        fallback to the external file path."""
-
-        common_ns = Namespace.get_enum(namespace)
-        local_path = common_ns.location if common_ns else None
-
-        if local_path and (not location or location.find("w3.org/") > 0):
-            return local_path
-
-        return self.resolve_path(location)
 
     @classmethod
     def has_elements(cls, obj: ElementBase) -> bool:
