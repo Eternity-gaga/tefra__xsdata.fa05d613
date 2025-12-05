@@ -116,7 +116,6 @@ class XmlMetaBuilder:
         attribute_name_generator: Callable,
     ):
         """Build the binding metadata for the given dataclass fields."""
-        type_hints = get_type_hints(clazz, globalns=self.globalns)
         builder = XmlVarBuilder(
             class_type=self.class_type,
             default_xml_type=self.default_xml_type(clazz),
@@ -142,6 +141,7 @@ class XmlMetaBuilder:
             )
             if var is not None:
                 yield var
+        type_hints = get_type_hints(clazz, globalns=self.globalns)
 
     def build_class_meta(
         self, clazz: Type, parent_namespace: Optional[str] = None
