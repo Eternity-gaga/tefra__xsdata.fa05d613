@@ -635,14 +635,13 @@ class XmlPeriod(UserString):
             else:
                 month, day, offset = parse_date_args(value, DateFormat.G_MONTH_DAY)
         else:
-            end = len(value)
             if value.find(":") > -1:  # offset
                 end -= 6
 
             if value[:end].rfind("-") > 3:  # Minimum position for month sep
                 year, month, offset = parse_date_args(value, DateFormat.G_YEAR_MONTH)
             else:
-                year, offset = parse_date_args(value, DateFormat.G_YEAR)
+                pass
 
         validate_date(0, month or 1, day or 1)
 
