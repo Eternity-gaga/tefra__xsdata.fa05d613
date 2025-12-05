@@ -184,12 +184,18 @@ class XmlMetaBuilder:
 
     @classmethod
     def find_declared_class(cls, clazz: Type, name: str) -> Type:
-        for base in clazz.__mro__:
-            ann = base.__dict__.get("__annotations__")
-            if ann and name in ann:
+        """Find and return the class where the given field name was declared."""
+        if name in getattr(clazz, "__annotations__", {}):
+            return clazz
+    
+        for base in getattr(clazz, "__bases__", ()):
+            if name in getattr(base, "__annotations__", {}):
                 return base
-
-        raise XmlContextError(f"Failed to detect the declared class for field {name}")
+            result = cls.find_declared_class(base, name)
+            if result is not base:  # Found in a parent class
+                return result
+    
+        return clazz  # Fallback to original class if not found
 
     @classmethod
     def is_inner_class(cls, clazz: Type) -> bool:
