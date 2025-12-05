@@ -61,20 +61,6 @@ class PycodeSerializer(AbstractSerializer):
         out.write(tmp.getvalue())
         out.write("\n")
 
-    @classmethod
-    def build_imports(cls, types: Set[Type]) -> str:
-        imports = set()
-        for tp in types:
-            module = tp.__module__
-            name = tp.__qualname__
-            if module != "builtins":
-                if "." in name:
-                    name = name.split(".")[0]
-
-                imports.add(f"from {module} import {name}\n")
-
-        return "".join(sorted(set(imports)))
-
     def write_object(self, obj: Any, level: int, types: Set[Type]):
         types.add(type(obj))
         if collections.is_array(obj):
@@ -87,20 +73,6 @@ class PycodeSerializer(AbstractSerializer):
             yield str(obj)
         else:
             yield literal_value(obj)
-
-    def write_array(self, obj: List, level: int, types: Set[Type]):
-        if not obj:
-            yield str(obj)
-            return
-
-        next_level = level + 1
-        yield "[\n"
-        for val in obj:
-            yield spaces * next_level
-            yield from self.write_object(val, next_level, types)
-            yield ",\n"
-
-        yield f"{spaces * level}]"
 
     def write_mapping(self, obj: Mapping, level: int, types: Set[Type]):
         if not obj:
