@@ -124,38 +124,10 @@ class SchemaTransformer:
         self.process_xml_documents(sources[TYPE_XML])
         self.process_json_documents(sources[TYPE_JSON])
 
-    def process_definitions(self, uris: List[str]):
-        """Process a list of wsdl resources."""
-        definitions = None
-        for uri in uris:
-            services = self.parse_definitions(uri, namespace=None)
-            if definitions is None:
-                definitions = services
-            elif services:
-                definitions.merge(services)
-
-        if definitions is not None:
-            collections.apply(definitions.schemas, self.convert_schema)
-            self.convert_definitions(definitions)
-
     def process_schemas(self, uris: List[str]):
         """Process a list of xsd resources."""
         for uri in uris:
             self.process_schema(uri)
-
-    def process_dtds(self, uris: List[str]):
-        """Process a list of dtd resources."""
-        classes: List[Class] = []
-
-        for uri in uris:
-            input_stream = self.load_resource(uri)
-            if input_stream:
-                logger.info("Parsing dtd %s", uri)
-                dtd = DtdParser.parse(input_stream, location=uri)
-
-                classes.extend(DtdMapper.map(dtd))
-
-        self.classes.extend(classes)
 
     def process_schema(self, uri: str, namespace: Optional[str] = None):
         """Parse and convert schema to codegen models."""
@@ -284,19 +256,6 @@ class SchemaTransformer:
 
         return definitions
 
-    def load_resource(self, uri: str) -> Optional[bytes]:
-        """Read and return the contents of the given uri."""
-        if uri not in self.processed:
-            try:
-                self.processed.append(uri)
-                return self.preloaded.pop(uri, None) or opener.open(uri).read()  # nosec
-            except OSError:
-                logger.warning("Resource not found %s", uri)
-        else:
-            logger.debug("Skipping already processed: %s", uri)
-
-        return None
-
     def classify_resource(self, uri: str) -> int:
         """Detect the resource type by the uri extension or the file
         contents."""
@@ -316,15 +275,6 @@ class SchemaTransformer:
                     return supported_type.id
 
         return TYPE_UNKNOWN
-
-    def analyze_classes(self, classes: List[Class]) -> List[Class]:
-        """Analyzer the given class list and simplify attributes and
-        extensions."""
-
-        container = ClassContainer(config=self.config)
-        container.extend(classes)
-
-        return ClassAnalyzer.process(container)
 
     def count_classes(self, classes: List[Class]) -> Tuple[int, int]:
         """Return a tuple of counters for the main and inner classes."""
