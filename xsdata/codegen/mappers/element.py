@@ -82,15 +82,6 @@ class ElementMapper:
                 )
 
     @classmethod
-    def build_text(cls, target: Class, element: AnyElement):
-        if element.text:
-            attr_type = cls.build_attribute_type("value", element.text)
-            cls.build_attribute(target, "value", attr_type, None, Tag.SIMPLE_TYPE)
-
-            if any(attr.tag == Tag.ELEMENT for attr in target.attrs):
-                target.mixed = True
-
-    @classmethod
     def build_attribute_type(cls, qname: str, value: Any) -> AttrType:
         def match_type(val: Any) -> DataType:
             if not isinstance(val, str):
