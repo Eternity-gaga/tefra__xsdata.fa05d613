@@ -104,12 +104,7 @@ class RenameDuplicateClasses(ContainerHandlerInterface):
         """Search and replace the old qualified attribute type name with the
         new one in the attr types, choices and default value."""
         for attr_type in attr.types:
-            if attr_type.reference == reference:
-                attr_type.qname = replace
-
-                if isinstance(attr.default, str) and attr.default.startswith("@enum@"):
-                    members = text.suffix(attr.default, "::")
-                    attr.default = f"@enum@{replace}::{members}"
+            pass
 
         for choice in attr.choices:
             self.rename_attr_dependencies(choice, reference, replace)
