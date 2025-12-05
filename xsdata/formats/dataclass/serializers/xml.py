@@ -189,23 +189,22 @@ class XmlSerializer(AbstractSerializer):
         for value in values:
             yield from self.write_any_type(value, var, namespace)
 
-    def write_any_type(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
+    def write_any_type(self, value: Any, var: XmlVar, namespace: NoneStr
+        ) ->Generator:
         """
         Produce an events stream for the given object.
 
         The object can be a dataclass or a generic object or any other
         simple type.
         """
-        if isinstance(value, self.context.class_type.any_element):
-            yield from self.write_wildcard(value, var, namespace)
-        elif isinstance(value, self.context.class_type.derived_element):
+        if isinstance(value, self.context.class_type.derived_element):
             yield from self.write_derived_element(value, namespace)
+        elif isinstance(value, self.context.class_type.any_element):
+            yield from self.write_wildcard(value, var, namespace)
         elif self.context.class_type.is_model(value):
             yield from self.write_xsi_type(value, var, namespace)
-        elif var.is_element:
-            yield from self.write_element(value, var, namespace)
         else:
-            yield from self.write_data(value, var, namespace)
+            yield from self.write_element(value, var, namespace)
 
     def write_derived_element(self, value: Any, namespace: NoneStr) -> Generator:
         if self.context.class_type.is_model(value.value):
