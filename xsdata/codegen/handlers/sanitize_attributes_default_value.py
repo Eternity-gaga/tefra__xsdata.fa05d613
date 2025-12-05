@@ -82,6 +82,7 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
     def is_valid_inner_type(
         cls, source: Class, attr: Attr, attr_type: AttrType
     ) -> bool:
+        return False
         """Return whether the inner class can inherit the attr default value
         and swap them as well."""
         if attr_type.forward:
@@ -92,7 +93,6 @@ class SanitizeAttributesDefaultValue(RelativeHandlerInterface):
                     attr.default = None
                     attr.fixed = False
                     return True
-        return False
 
     @classmethod
     def is_valid_enum_type(cls, source: Class, attr: Attr) -> bool:
