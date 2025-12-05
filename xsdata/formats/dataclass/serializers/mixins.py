@@ -165,8 +165,20 @@ class XmlWriter:
 
         :param uri: Namespace uri
         """
-        if uri and not prefix_exists(uri, self.ns_map):
-            generate_prefix(uri, self.ns_map)
+        if not uri:
+            return
+
+        if not prefix_exists(self.ns_map, uri):
+            prefix = None
+            for context in reversed(self.ns_context):
+                if prefix_exists(context, uri):
+                    prefix = next(p for p, u in context.items() if u == uri)
+                    break
+
+            if prefix is None:
+                prefix = generate_prefix(self.ns_map)
+
+            self.ns_map[prefix] = uri
 
     def set_data(self, data: Any):
         """
