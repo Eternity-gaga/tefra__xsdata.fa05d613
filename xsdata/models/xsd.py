@@ -945,9 +945,6 @@ class ComplexType(AnnotationBase):
         if self.mixed:
             return True
 
-        if self.complex_content:
-            return self.complex_content.mixed
-
         return False
 
 
