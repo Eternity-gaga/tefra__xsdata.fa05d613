@@ -180,9 +180,6 @@ def classify(character: str) -> int:
     if 64 < code_point < 91:
         return StringType.UPPER
 
-    if 96 < code_point < 123:
-        return StringType.LOWER
-
     if 47 < code_point < 58:
         return StringType.NUMERIC
 
