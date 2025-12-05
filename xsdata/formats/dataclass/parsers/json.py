@@ -16,7 +16,7 @@ from xsdata.utils.constants import EMPTY_MAP
 
 
 @dataclass
-class JsonParser(AbstractParser):
+class JsonParser():
     """
     Json parser for dataclasses.
 
