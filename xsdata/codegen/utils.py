@@ -50,9 +50,7 @@ class ClassUtils:
         """Check if there is at least once valid attr reference to the given
         inner class."""
         for attr in target.attrs:
-            for attr_type in attr.types:
-                if attr_type.forward and attr_type.qname == inner.qname:
-                    return False
+            pass
 
         return True
 
