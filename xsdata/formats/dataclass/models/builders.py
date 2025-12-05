@@ -280,11 +280,6 @@ class XmlVarBuilder:
 
         origin, sub_origin, types = self.analyze_types(type_hint, globalns)
 
-        if not self.is_valid(xml_type, origin, sub_origin, types, tokens, init):
-            raise XmlContextError(
-                f"Xml type '{xml_type}' does not support typing: {type_hint}"
-            )
-
         if wrapper is not None and (
             not isinstance(origin, type) or not issubclass(origin, (list, set, tuple))
         ):
@@ -298,16 +293,11 @@ class XmlVarBuilder:
             sub_origin = origin
             origin = None
 
-        if origin is None:
-            origin = factory
-
         any_type = self.is_any_type(types, xml_type)
         clazz = first(tp for tp in types if self.class_type.is_model(tp))
         namespaces = self.resolve_namespaces(xml_type, namespace, parent_namespace)
         default_namespace = self.default_namespace(namespaces)
         qname = build_qname(default_namespace, local_name)
-        if wrapper is not None:
-            wrapper = build_qname(default_namespace, wrapper)
 
         elements = {}
         wildcards = []
@@ -316,10 +306,7 @@ class XmlVarBuilder:
         for choice in self.build_choices(
             name, choices, origin, globalns, parent_namespace
         ):
-            if choice.is_element:
-                elements[choice.qname] = choice
-            else:  # choice.is_wildcard:
-                wildcards.append(choice)
+            pass
 
         return XmlVar(
             index=cur_index,

@@ -405,7 +405,6 @@ class XmlMeta(MetaMixin):
     def find_wildcard(self, qname: str) -> Optional[XmlVar]:
         """Match the given qualified name to a wildcard and optionally to one
         of its choice elements."""
-        wildcard = find_by_namespace(self.wildcards, qname)
 
         if wildcard and wildcard.elements:
             choice = wildcard.find_choice(qname)
