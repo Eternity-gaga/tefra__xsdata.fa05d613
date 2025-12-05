@@ -659,31 +659,19 @@ class Filters:
 
         return f"lambda: {self.format_metadata(tokens, indent=8)}"
 
-    def field_type(self, attr: Attr, parents: List[str]) -> str:
+    def field_type(self, attr: Attr, parents: List[str]) ->str:
         """Generate type hints for the given attribute."""
+        result = self.field_type_names(attr, parents)
 
-        if attr.is_prohibited:
-            return "Any"
-
-        result = self.field_type_names(attr, parents, choice=False)
-
-        iterable_fmt = self.get_iterable_format()
-        if attr.is_tokens:
+        if attr.is_list or attr.is_tokens:
+            iterable_fmt = self.get_iterable_format()
             result = iterable_fmt.format(result)
 
-        if attr.is_list:
-            return iterable_fmt.format(result)
-
-        if attr.is_tokens:
-            return result
-
-        if attr.is_dict:
-            return "dict[str, str]" if self.subscriptable_types else "Dict[str, str]"
-
-        if attr.is_nillable or (
-            attr.default is None and (attr.is_optional or not self.format.kw_only)
-        ):
-            return f"None | {result}" if self.union_type else f"Optional[{result}]"
+        if attr.is_optional and not attr.default:
+            if self.union_type:
+                result = f"{result} | None"
+            else:
+                result = f"Optional[{result}]"
 
         return result
 
