@@ -25,14 +25,14 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
             self.cascade_properties(target, attr)
 
     def process_types(self, target: Class, attr: Attr):
-        """Process every attr type and filter out duplicates."""
+
+        attr.types = ClassUtils.filter_types(attr.types)
         if self.container.config.output.ignore_patterns:
             attr.restrictions.pattern = None
 
         for attr_type in list(attr.types):
             self.process_type(target, attr, attr_type)
-
-        attr.types = ClassUtils.filter_types(attr.types)
+        """Process every attr type and filter out duplicates."""
 
     @classmethod
     def cascade_properties(cls, target: Class, attr: Attr):
