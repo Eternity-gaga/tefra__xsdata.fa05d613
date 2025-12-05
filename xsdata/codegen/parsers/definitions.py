@@ -13,21 +13,16 @@ class DefinitionsParser(SchemaParser):
     """A simple parser to convert a wsdl to an easy to handle data structure
     based on dataclasses."""
 
-    def end(
-        self,
-        queue: List[XmlNode],
-        objects: List[Parsed],
-        qname: str,
-        text: Optional[str],
-        tail: Optional[str],
-    ) -> Any:
+    def end(self, queue: List[XmlNode], objects: List[Parsed], qname: str,
+        text: Optional[str], tail: Optional[str]) -> Any:
         """Override parent method to set element location."""
-        obj = super().end(queue, objects, qname, text, tail)
-        if isinstance(obj, wsdl.WsdlElement):
-            obj.location = self.location
-
-        return obj
+        result = super().end(queue, objects, qname, text, tail)
+        if isinstance(result, wsdl.Definitions):
+            result.location = self.location
+        return result
 
     def end_import(self, obj: T):
-        if isinstance(obj, wsdl.Import) and self.location:
-            obj.location = self.resolve_path(obj.location)
+        """Process a WSDL import element."""
+        if isinstance(obj, wsdl.Import):
+            if obj.location:
+                self.process_import(obj.location)
