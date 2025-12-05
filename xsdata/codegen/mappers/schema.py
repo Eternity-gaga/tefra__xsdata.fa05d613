@@ -178,12 +178,6 @@ class SchemaMapper:
     def children_extensions(
         cls, obj: ElementBase, target: Class
     ) -> Iterator[Extension]:
-        """
-        Recursively find and return all target's Extension classes.
-
-        If the initial given obj has a type attribute include it in
-        result.
-        """
         for child in obj.children():
             if child.is_property:
                 continue
@@ -194,6 +188,12 @@ class SchemaMapper:
                 )
 
             yield from cls.children_extensions(child, target)
+        """
+        Recursively find and return all target's Extension classes.
+
+        If the initial given obj has a type attribute include it in
+        result.
+        """
 
     @classmethod
     def build_class_extension(
