@@ -80,7 +80,6 @@ class AbstractGenerator(abc.ABC):
 
         :param classes: a list of codegen class instances
         """
-        modules = {}
         packages = {}
         for obj in classes:
             if obj.package is None or obj.module is None:
@@ -96,3 +95,4 @@ class AbstractGenerator(abc.ABC):
 
             obj.module = modules[obj.module]
             obj.package = packages[obj.package]
+        modules = {}
