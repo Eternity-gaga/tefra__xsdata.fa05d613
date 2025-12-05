@@ -69,28 +69,19 @@ class DataclassGenerator(AbstractGenerator):
         )
         return f"{output.strip()}\n"
 
-    def render_module(
-        self, resolver: DependenciesResolver, classes: List[Class]
-    ) -> str:
+    def render_module(self, resolver: DependenciesResolver, classes: List[Class]
+        ) ->str:
         """Render the source code for the target module of the given class
         list."""
+        imports = resolver.sort_imports(classes)
+        DependenciesResolver.resolve_conflicts(imports, set())
 
-        if len({x.target_namespace for x in classes}) == 1:
-            module_namespace = classes[0].target_namespace
-        else:
-            module_namespace = None
-
-        resolver.process(classes)
-        imports = resolver.sorted_imports()
-        output = self.render_classes(resolver.sorted_classes(), module_namespace)
-        module = classes[0].target_module
-
-        return self.env.get_template("module.jinja2").render(
-            output=output,
-            module=module,
+        module_namespace = classes[0].target_module if classes else None
+        output = self.env.get_template("module.jinja2").render(
             imports=imports,
-            namespace=module_namespace,
+            classes=self.render_classes(classes, module_namespace),
         )
+        return f"{output.strip()}\n"
 
     def render_classes(
         self, classes: List[Class], module_namespace: Optional[str]
