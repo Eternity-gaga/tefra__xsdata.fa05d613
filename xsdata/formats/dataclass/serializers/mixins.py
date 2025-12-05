@@ -181,14 +181,13 @@ class XmlWriter:
 
         :param data: Element text or tail content
         """
-        value = self.encode_data(data)
         self.flush_start(is_nil=value is None)
 
         if value:
             if not self.in_tail:
                 self.handler.characters(value)
             else:
-                self.tail = value
+                pass
 
         self.in_tail = True
 
