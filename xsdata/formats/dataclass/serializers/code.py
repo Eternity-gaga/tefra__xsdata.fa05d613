@@ -89,9 +89,6 @@ class PycodeSerializer(AbstractSerializer):
             yield literal_value(obj)
 
     def write_array(self, obj: List, level: int, types: Set[Type]):
-        if not obj:
-            yield str(obj)
-            return
 
         next_level = level + 1
         yield "[\n"
