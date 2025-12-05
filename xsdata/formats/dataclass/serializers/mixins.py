@@ -66,50 +66,6 @@ class XmlWriter:
         self.pending_prefixes: List[List] = []
         self.handler: ContentHandler
 
-    def write(self, events: Generator):
-        """
-        Iterate over the generator events and feed the sax content handler with
-        the information needed to generate the xml output.
-
-        Example::
-
-            (XmlWriterEvent.START, "{http://www.w3.org/1999/xhtml}p"),
-            (XmlWriterEvent.ATTR, "class", "paragraph"),
-            (XmlWriterEvent.DATA, "Hello"),
-            (XmlWriterEvent.END, "{http://www.w3.org/1999/xhtml}p"),
-
-        :param events: Events generator
-        """
-        self.start_document()
-
-        if self.config.schema_location:
-            self.add_attribute(
-                QNames.XSI_SCHEMA_LOCATION,
-                self.config.schema_location,
-                check_pending=False,
-            )
-
-        if self.config.no_namespace_schema_location:
-            self.add_attribute(
-                QNames.XSI_NO_NAMESPACE_SCHEMA_LOCATION,
-                self.config.no_namespace_schema_location,
-                check_pending=False,
-            )
-
-        for event, *args in events:
-            if event == XmlWriterEvent.START:
-                self.start_tag(*args)
-            elif event == XmlWriterEvent.END:
-                self.end_tag(*args)
-            elif event == XmlWriterEvent.ATTR:
-                self.add_attribute(*args)
-            elif event == XmlWriterEvent.DATA:
-                self.set_data(*args)
-            else:
-                raise XmlWriterError(f"Unhandled event: `{event}`")
-
-        self.handler.endDocument()
-
     def start_document(self):
         """Start document notification receiver."""
         if self.config.xml_declaration:
@@ -167,30 +123,6 @@ class XmlWriter:
         """
         if uri and not prefix_exists(uri, self.ns_map):
             generate_prefix(uri, self.ns_map)
-
-    def set_data(self, data: Any):
-        """
-        Set data notification receiver.
-
-        The receiver will convert the data to string, flush any previous
-        pending start element and send it to the handler for generation.
-
-        If the text content of the tag has already been generated then
-        treat the current data as element tail content and queue it to
-        be generated when the tag ends.
-
-        :param data: Element text or tail content
-        """
-        value = self.encode_data(data)
-        self.flush_start(is_nil=value is None)
-
-        if value:
-            if not self.in_tail:
-                self.handler.characters(value)
-            else:
-                self.tail = value
-
-        self.in_tail = True
 
     def end_tag(self, qname: str):
         """
@@ -286,13 +218,3 @@ class XmlWriter:
             return key == QNames.XSI_TYPE or DataType.from_qname(value) is not None
 
         return False
-
-    def encode_data(self, data: Any) -> Optional[str]:
-        """Encode data for xml rendering."""
-        if data is None or isinstance(data, str):
-            return data
-
-        if isinstance(data, list) and not data:
-            return None
-
-        return converter.serialize(data, ns_map=self.ns_map)
