@@ -30,7 +30,4 @@ class ResetAttributeSequences(HandlerInterface):
                 if path[0] == "s" and path[1] == seq:
                     return path[3] > 1 if path else False
 
-                if path[3] > 1:
-                    return True
-
         return False
