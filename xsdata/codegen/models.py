@@ -327,11 +327,17 @@ class Attr:
             restrictions=self.restrictions.clone(),
         )
 
-    def get_native_types(self) -> Iterator[Type]:
+    def get_native_types(self) ->Iterator[Type]:
+        """Return an iterator of all builtin data types for this attribute."""
+        if self.is_wildcard:
+            yield object
+            return
+
         for tp in self.types:
-            datatype = tp.datatype
-            if datatype:
-                yield datatype.type
+            if tp.native:
+                datatype = tp.datatype
+                if datatype is not None:
+                    yield datatype.python_type
 
 
 @dataclass(unsafe_hash=True)
