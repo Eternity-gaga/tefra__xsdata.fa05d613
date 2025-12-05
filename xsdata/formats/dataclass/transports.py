@@ -25,9 +25,10 @@ class DefaultTransport(Transport):
 
     __slots__ = "timeout", "session"
 
-    def __init__(self, timeout: float = 2.0, session: Optional[Session] = None):
+    def __init__(self, timeout: float=2.0, session: Optional[Session]=None):
+        """TODO: Implement this function"""
         self.timeout = timeout
-        self.session = session or Session()
+        self.session = session if session is not None else Session()
 
     def get(self, url: str, params: Dict, headers: Dict) -> bytes:
         """
