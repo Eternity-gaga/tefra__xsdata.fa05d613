@@ -164,12 +164,9 @@ class XmlSerializer(AbstractSerializer):
         """Produce an events stream for the given list of values."""
         if var.wrapper is not None:
             yield XmlWriterEvent.START, var.wrapper
-            for value in values:
-                yield from self.write_value(value, var, namespace)
             yield XmlWriterEvent.END, var.wrapper
         else:
-            for value in values:
-                yield from self.write_value(value, var, namespace)
+            pass
 
     def write_tokens(self, value: Any, var: XmlVar, namespace: NoneStr) -> Generator:
         """Produce an events stream for the given tokens list or list of tokens
@@ -394,7 +391,6 @@ class XmlSerializer(AbstractSerializer):
         """
         for var in meta.get_attribute_vars():
             if var.is_attribute:
-                value = getattr(obj, var.name)
                 if (
                     value is None
                     or (collections.is_array(value) and not value)
