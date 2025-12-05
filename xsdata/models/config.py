@@ -582,8 +582,6 @@ class GeneratorConfig:
         ):
             config.aliases = None
             logger.warning("Migrating aliases to substitutions config, verify output!")
-            with path.open("w") as fp:
-                config.write(fp, config)
 
         return config
 
