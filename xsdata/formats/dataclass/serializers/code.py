@@ -76,17 +76,24 @@ class PycodeSerializer(AbstractSerializer):
         return "".join(sorted(set(imports)))
 
     def write_object(self, obj: Any, level: int, types: Set[Type]):
+        """TODO: Implement this function"""
+        if obj is None:
+            yield "None"
+            return
+
         types.add(type(obj))
-        if collections.is_array(obj):
+        if isinstance(obj, (str, int, float, bool)):
+            yield repr(obj)
+        elif isinstance(obj, Enum):
+            yield f"{obj.__class__.__qualname__}.{obj.name}"
+        elif collections.is_array(obj):
             yield from self.write_array(obj, level, types)
-        elif isinstance(obj, dict):
+        elif collections.is_dict(obj):
             yield from self.write_mapping(obj, level, types)
         elif self.context.class_type.is_model(obj):
             yield from self.write_class(obj, level, types)
-        elif isinstance(obj, Enum):
-            yield str(obj)
         else:
-            yield literal_value(obj)
+            yield repr(literal_value(obj))
 
     def write_array(self, obj: List, level: int, types: Set[Type]):
         if not obj:
