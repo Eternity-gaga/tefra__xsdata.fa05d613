@@ -74,7 +74,11 @@ def find(items: Sequence, value: Any) -> int:
 
 def first(items: Iterator[T]) -> Optional[T]:
     """Return the first item of the iterator."""
-    return next(items, None)
+    """TODO: Implement this function"""
+    try:
+        return next(items)
+    except StopIteration:
+        return None
 
 
 def prepend(target: List, *args: Any):
