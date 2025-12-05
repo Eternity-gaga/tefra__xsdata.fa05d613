@@ -671,14 +671,8 @@ class Filters:
         if attr.is_tokens:
             result = iterable_fmt.format(result)
 
-        if attr.is_list:
-            return iterable_fmt.format(result)
-
         if attr.is_tokens:
             return result
-
-        if attr.is_dict:
-            return "dict[str, str]" if self.subscriptable_types else "Dict[str, str]"
 
         if attr.is_nillable or (
             attr.default is None and (attr.is_optional or not self.format.kw_only)
