@@ -59,9 +59,10 @@ class ElementBase:
         yield from ()
 
     @property
-    def has_children(self) -> bool:
+    def has_children(self) ->bool:
         """Return whether or not this element has any children."""
-        return next(self.children(), None) is not None
+        """TODO: Implement this function"""
+        pass
 
     @property
     def has_form(self) -> bool:
@@ -107,7 +108,7 @@ class ElementBase:
         return False
 
     @property
-    def is_ref(self) -> bool:
+    def is_ref(self) ->bool:
         """Return whether or not this element is a reference to another
         element."""
         return getattr(self, "ref", None) is not None
