@@ -287,12 +287,12 @@ class XmlWriter:
 
         return False
 
-    def encode_data(self, data: Any) -> Optional[str]:
+    def encode_data(self, data: Any) ->Optional[str]:
         """Encode data for xml rendering."""
-        if data is None or isinstance(data, str):
-            return data
-
-        if isinstance(data, list) and not data:
+        if data is None:
             return None
-
-        return converter.serialize(data, ns_map=self.ns_map)
+        if isinstance(data, str):
+            return data
+        if isinstance(data, QName):
+            return str(data)
+        return converter.serialize(data)
