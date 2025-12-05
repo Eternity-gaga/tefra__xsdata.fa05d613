@@ -29,19 +29,7 @@ class ProcessMixedContentClass(HandlerInterface):
             elif not attr.is_any_type:
                 choice = attr.clone()
                 choice.restrictions.min_occurs = None
-                choice.restrictions.max_occurs = None
-                choice.restrictions.sequence = None
                 choices.append(choice)
-
-        wildcard = Attr(
-            name="content",
-            types=[AttrType(qname=str(DataType.ANY_TYPE), native=True)],
-            tag=Tag.ANY,
-            mixed=True,
-            choices=choices,
-            namespace=NamespaceType.ANY_NS,
-            restrictions=Restrictions(min_occurs=0, max_occurs=sys.maxsize),
-        )
         attrs.append(wildcard)
 
         target.attrs = attrs
