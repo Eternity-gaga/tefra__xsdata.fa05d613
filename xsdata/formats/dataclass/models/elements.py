@@ -77,69 +77,22 @@ class XmlVar(MetaMixin):
     :param wildcards: List of repeatable wildcards
     :param wrapper: A name for the wrapper. Applies for list types only.
     """
+    __slots__ = ('index', 'name', 'qname', 'types', 'clazz', 'init',
+        'mixed', 'factory', 'tokens_factory', 'format', 'derived',
+        'any_type', 'process_contents', 'required', 'nillable', 'sequence',
+        'default', 'namespaces', 'elements', 'wildcards', 'wrapper',
+        'tokens', 'list_element', 'is_text', 'is_element', 'is_elements',
+        'is_wildcard', 'is_attribute', 'is_attributes', 'namespace_matches',
+        'is_clazz_union', 'local_name')
 
-    __slots__ = (
-        "index",
-        "name",
-        "qname",
-        "types",
-        "clazz",
-        "init",
-        "mixed",
-        "factory",
-        "tokens_factory",
-        "format",
-        "derived",
-        "any_type",
-        "process_contents",
-        "required",
-        "nillable",
-        "sequence",
-        "default",
-        "namespaces",
-        "elements",
-        "wildcards",
-        "wrapper",
-        # Calculated
-        "tokens",
-        "list_element",
-        "is_text",
-        "is_element",
-        "is_elements",
-        "is_wildcard",
-        "is_attribute",
-        "is_attributes",
-        "namespace_matches",
-        "is_clazz_union",
-        "local_name",
-    )
-
-    def __init__(
-        self,
-        index: int,
-        name: str,
-        qname: str,
-        types: Sequence[Type],
-        clazz: Optional[Type],
-        init: bool,
-        mixed: bool,
-        factory: Optional[Callable],
-        tokens_factory: Optional[Callable],
-        format: Optional[str],
-        derived: bool,
-        any_type: bool,
-        process_contents: str,
-        required: bool,
-        nillable: bool,
-        sequence: Optional[int],
-        default: Any,
-        xml_type: str,
-        namespaces: Sequence[str],
-        elements: Mapping[str, "XmlVar"],
-        wildcards: Sequence["XmlVar"],
-        wrapper: Optional[str] = None,
-        **kwargs: Any,
-    ):
+    def __init__(self, index: int, name: str, qname: str, types: Sequence[
+        Type], clazz: Optional[Type], init: bool, mixed: bool, factory:
+        Optional[Callable], tokens_factory: Optional[Callable], format:
+        Optional[str], derived: bool, any_type: bool, process_contents: str,
+        required: bool, nillable: bool, sequence: Optional[int], default:
+        Any, xml_type: str, namespaces: Sequence[str], elements: Mapping[
+        str, 'XmlVar'], wildcards: Sequence['XmlVar'], wrapper: Optional[
+        str]=None, **kwargs: Any):
         self.index = index
         self.name = name
         self.qname = qname
@@ -147,7 +100,8 @@ class XmlVar(MetaMixin):
         self.clazz = clazz
         self.init = init
         self.mixed = mixed
-        self.tokens = tokens_factory is not None
+        self.factory = factory
+        self.tokens_factory = tokens_factory
         self.format = format
         self.derived = derived
         self.any_type = any_type
@@ -155,141 +109,103 @@ class XmlVar(MetaMixin):
         self.required = required
         self.nillable = nillable
         self.sequence = sequence
-        self.list_element = factory in (list, tuple)
         self.default = default
         self.namespaces = namespaces
         self.elements = elements
         self.wildcards = wildcards
         self.wrapper = wrapper
-
-        self.factory = factory
-        self.tokens_factory = tokens_factory
-
-        self.namespace_matches: Optional[Dict[str, bool]] = None
-
-        self.is_clazz_union = self.clazz and len(types) > 1
+        self.tokens = tokens_factory is not None
+        self.list_element = len(elements) > 1 or any(var.list_element for var in elements.values())
         self.local_name = local_name(qname)
-
-        self.is_text = False
-        self.is_element = False
-        self.is_elements = False
-        self.is_wildcard = False
-        self.is_attribute = False
-        self.is_attributes = False
-
-        if xml_type == XmlType.ELEMENTS:
-            self.is_elements = True
-        elif xml_type == XmlType.ELEMENT or self.clazz:
-            self.is_element = True
-        elif xml_type == XmlType.ATTRIBUTE:
-            self.is_attribute = True
-        elif xml_type == XmlType.ATTRIBUTES:
-            self.is_attributes = True
-        elif xml_type == XmlType.WILDCARD:
-            self.is_wildcard = True
-        else:
-            self.is_text = True
+        
+        # Set XML type flags
+        self.is_text = xml_type == XmlType.TEXT
+        self.is_element = xml_type == XmlType.ELEMENT
+        self.is_elements = xml_type == XmlType.ELEMENTS
+        self.is_wildcard = xml_type == XmlType.WILDCARD
+        self.is_attribute = xml_type == XmlType.ATTRIBUTE
+        self.is_attributes = xml_type == XmlType.ATTRIBUTES
+        
+        self.namespace_matches = None
+        self.is_clazz_union = len(types) > 1 and all(tp not in (str, int, float, bool) for tp in types)
 
     @property
     def element_types(self) -> Set[Type]:
-        return {tp for element in self.elements.values() for tp in element.types}
+        return set(self.types)
 
-    def find_choice(self, qname: str) -> Optional["XmlVar"]:
-        """Match and return a choice field by its qualified name."""
-        match = self.elements.get(qname)
-        return match or find_by_namespace(self.wildcards, qname)
+    def find_choice(self, qname: str) -> Optional['XmlVar']:
+        return self.elements.get(qname)
 
-    def find_value_choice(self, value: Any, is_class: bool) -> Optional["XmlVar"]:
-        """
-        Match and return a choice field that matches the given value.
-
-        Cases:
-            - value is none or empty tokens list: look for a nillable choice
-            - value is a dataclass: look for exact type or a subclass
-            - value is primitive: test value against the converter
-        """
-        is_tokens = collections.is_array(value)
-        if value is None or (not value and is_tokens):
-            return self.find_nillable_choice(is_tokens)
-
+    def find_value_choice(self, value: Any, is_class: bool) -> Optional['XmlVar']:
+        if value is None or (isinstance(value, list) and not value):
+            return self.find_nillable_choice(is_class)
+        
         if is_class:
             return self.find_clazz_choice(type(value))
+        
+        return self.find_primitive_choice(value, False)
 
-        return self.find_primitive_choice(value, is_tokens)
+    def find_nillable_choice(self, is_tokens: bool) -> Optional['XmlVar']:
+        if not self.nillable:
+            return None
+            
+        for var in self.elements.values():
+            if var.nillable and var.tokens == is_tokens:
+                return var
+        return None
 
-    def find_nillable_choice(self, is_tokens: bool) -> Optional["XmlVar"]:
-        return collections.first(
-            element
-            for element in self.elements.values()
-            if element.nillable and is_tokens == element.tokens
-        )
+    def find_clazz_choice(self, tp: Type) -> Optional['XmlVar']:
+        for var in self.elements.values():
+            if any(issubclass(tp, t) for t in var.types if t is not NoneType):
+                return var
+        return None
 
-    def find_clazz_choice(self, tp: Type) -> Optional["XmlVar"]:
-        derived = None
-        for element in self.elements.values():
-            if element.clazz:
-                if tp in element.types:
-                    return element
-
-                if derived is None and any(issubclass(tp, t) for t in element.types):
-                    derived = element
-
-        return derived
-
-    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional["XmlVar"]:
-        tp = type(value) if not is_tokens else type(value[0])
-        for element in self.elements.values():
-            if (element.any_type or element.clazz) or element.tokens != is_tokens:
+    def find_primitive_choice(self, value: Any, is_tokens: bool) -> Optional['XmlVar']:
+        for var in self.elements.values():
+            if var.tokens != is_tokens:
                 continue
-
-            if tp in element.types:
-                return element
-
-            if is_tokens and all(converter.test(val, element.types) for val in value):
-                return element
-
-            if converter.test(value, element.types):
-                return element
-
+                
+            for tp in var.types:
+                if tp is NoneType:
+                    continue
+                    
+                if converter.test(value, tp):
+                    return var
         return None
 
     def is_optional(self, value: Any) -> bool:
-        """Return whether this var instance is not required and the given value
-        matches the default one."""
         if self.required:
             return False
-
+            
+        if value is None:
+            return True
+            
+        if self.default is None:
+            return value is None
+            
         if callable(self.default):
-            return self.default() == value
-        return self.default == value
+            return value == self.default()
+            
+        return value == self.default
 
     def match_namespace(self, qname: str) -> bool:
-        """Match the given qname to the wildcard allowed namespaces."""
+        if not self.namespaces:
+            return True
+            
         if self.namespace_matches is None:
-            self.namespace_matches = {}
-
-        matches = self.namespace_matches.get(qname)
-        if matches is None:
-            matches = self._match_namespace(qname)
-            self.namespace_matches[qname] = matches
-
-        return matches
+            self.namespace_matches = self._match_namespace(qname)
+            
+        return self.namespace_matches
 
     def _match_namespace(self, qname: str) -> bool:
-        uri = target_uri(qname)
-        if not self.namespaces and uri is None:
-            return True
-
-        for check in self.namespaces:
-            if (
-                (not check and uri is None)
-                or check == uri
-                or check == NamespaceType.ANY_NS
-                or (check and check[0] == "!" and check[1:] != uri)
-            ):
-                return True
-
-        return False
+        namespace = target_uri(qname)
+        if not namespace:
+            return NamespaceType.ANY.value in self.namespaces
+            
+        return any(
+            ns == namespace or ns == NamespaceType.ANY.value
+            for ns in self.namespaces
+        )
 
 
 get_index = operator.attrgetter("index")
