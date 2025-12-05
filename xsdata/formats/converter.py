@@ -377,7 +377,6 @@ class QNameConverter(Converter):
             raise ConverterError()
 
         if value[0] == "{":
-            uri, name = text.split(value[1:], "}")
 
             if not namespaces.is_uri(uri):
                 raise ConverterError()
