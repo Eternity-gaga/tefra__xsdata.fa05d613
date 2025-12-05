@@ -286,13 +286,13 @@ class Filters:
 
         return self.apply_substitutions(name, ObjectType.PACKAGE)
 
-    def type_name(self, attr_type: AttrType) -> str:
+    def type_name(self, attr_type: AttrType) ->str:
         """Return native python type name or apply class name conventions."""
-        datatype = attr_type.datatype
-        if datatype:
-            return datatype.type.__name__
-
-        return self.class_name(attr_type.alias or attr_type.name)
+        if attr_type.native:
+            return attr_type.native_type.__name__
+    
+        name = attr_type.alias or attr_type.name
+        return self.class_name(name)
 
     def safe_name(
         self, name: str, prefix: str, name_case: Callable, **kwargs: Any
