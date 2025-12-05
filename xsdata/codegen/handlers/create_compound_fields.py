@@ -65,42 +65,37 @@ class CreateCompoundFields(RelativeHandlerInterface):
 
     def group_fields(self, target: Class, attrs: List[Attr]):
         """Group attributes into a new compound field."""
-        pos = target.attrs.index(attrs[0])
-        choice = attrs[0].restrictions.choice
-
-        assert choice is not None
-
         names = []
         substitutions = []
-        choices = []
-        counters: Dict = {"min": [], "max": []}
+        counters = {}
 
         for attr in attrs:
-            ClassUtils.remove_attribute(target, attr)
             names.append(attr.local_name)
-            substitutions.append(attr.substitution)
-
-            choices.append(self.build_attr_choice(attr))
+            if attr.substitution:
+                substitutions.append(attr.substitution)
             self.update_counters(attr, counters)
 
         min_occurs, max_occurs = self.sum_counters(counters)
-        name = self.choose_name(target, names, list(filter(None, substitutions)))
-        types = collections.unique_sequence(t for attr in attrs for t in attr.types)
+        name = self.choose_name(target, names, substitutions)
+        choice_attrs = [self.build_attr_choice(attr) for attr in attrs]
 
-        target.attrs.insert(
-            pos,
-            Attr(
-                name=name,
-                index=0,
-                types=types,
-                tag=Tag.CHOICE,
-                restrictions=Restrictions(
-                    min_occurs=sum(min_occurs),
-                    max_occurs=max(max_occurs) if choice > 0 else sum(max_occurs),
-                ),
-                choices=choices,
-            ),
+        restrictions = Restrictions(
+            min_occurs=min(min_occurs) if min_occurs else None,
+            max_occurs=max(max_occurs) if max_occurs else None,
+            choice=attrs[0].restrictions.choice,
         )
+
+        new_attr = Attr(
+            name=name,
+            namespace=target.namespace,
+            tag=Tag.CHOICE,
+            xml_type=XmlType.ELEMENTS,
+            choices=choice_attrs,
+            restrictions=restrictions,
+        )
+
+        ClassUtils.remove_attributes(target, attrs)
+        target.attrs.append(new_attr)
 
     def sum_counters(self, counters: Dict) -> Tuple[List[int], List[int]]:
         min_occurs = counters.pop("min", [])
