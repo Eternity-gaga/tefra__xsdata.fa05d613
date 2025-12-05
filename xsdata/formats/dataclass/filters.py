@@ -562,44 +562,34 @@ class Filters:
 
     def format_docstring(self, doc_string: str, level: int) -> str:
         """Format doc strings."""
-        sep_pos = doc_string.rfind('"""')
-        if sep_pos == -1:
+        if not doc_string:
             return ""
-
-        content = doc_string[:sep_pos]
-        params = doc_string[sep_pos + 3 :].strip()
-
-        if content.strip() == '"""' and not params:
-            return ""
-
-        content += ' """' if content.endswith('"') else '"""'
-
-        max_length = self.max_line_length - level * 4
-        configurator = configuration.Configurater(
-            [
-                "--wrap-summaries",
-                str(max_length - 3),
-                "--wrap-descriptions",
-                str(max_length - 7),
-                "--make-summary-multi-line",
-            ]
-        )
-        configurator.do_parse_arguments()
-        formatter = format.Formatter(
-            configurator.args,
-            sys.stderr,
-            sys.stdin,
-            sys.stdout,
-        )
-        content = formatter._do_format_code(content)
-
-        if params:
-            # Remove trailing triple quotes
-            content = content[:-3].strip()
-            new_lines = "\n" if content.endswith('"""') else "\n\n"
-            content += f'{new_lines}{params}\n"""'
-
-        return content
+    
+        # Clean the docstring first
+        cleaned = self.clean_docstring(doc_string)
+    
+        # Determine indentation based on level
+        indent = " " * (level * 4)
+    
+        # Format based on docstring style
+        if self.docstring_style == DocstringStyle.GOOGLE:
+            # For Google style, we just need to properly indent
+            lines = [f"{indent}{line}" for line in cleaned.splitlines()]
+            return "\n".join(lines)
+        elif self.docstring_style == DocstringStyle.NUMPY:
+            # For Numpy style, we need to maintain the parameter sections
+            lines = [f"{indent}{line}" for line in cleaned.splitlines()]
+            return "\n".join(lines)
+        else:  # Default to standard Python docstring format
+            # Use textwrap to handle line wrapping with proper indentation
+            wrapper = textwrap.TextWrapper(
+                width=self.max_line_length,
+                initial_indent=indent,
+                subsequent_indent=indent,
+                break_long_words=False,
+                replace_whitespace=True
+            )
+            return "\n".join(wrapper.fill(line) for line in cleaned.splitlines())
 
     def field_default_value(self, attr: Attr, ns_map: Optional[Dict] = None) -> Any:
         """Generate the field default value/factory for the given attribute."""
