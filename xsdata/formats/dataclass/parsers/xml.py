@@ -85,5 +85,3 @@ class UserXmlParser(NodeParser):
             self.emit_cache[key] = getattr(self, method_name, None)
 
         method = self.emit_cache[key]
-        if method:
-            method(**kwargs)
