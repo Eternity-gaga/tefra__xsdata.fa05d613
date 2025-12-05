@@ -37,20 +37,6 @@ class VacuumInnerClasses(HandlerInterface):
     def remove_inner(cls, target: Class, inner: Class):
         target.inner.remove(inner)
 
-        for attr_type in cls.find_attr_types(target, inner.qname):
-            attr_type.circular = False
-            attr_type.forward = False
-
-            if inner.extensions:
-                ext = inner.extensions[0]
-                attr_type.reference = ext.type.reference
-                attr_type.qname = ext.type.qname
-                attr_type.native = False
-            else:
-                attr_type.native = True
-                attr_type.qname = str(DataType.ANY_SIMPLE_TYPE)
-                attr_type.reference = 0
-
     @classmethod
     def rename_inner(cls, target: Class, inner: Class):
         namespace = inner.target_namespace
