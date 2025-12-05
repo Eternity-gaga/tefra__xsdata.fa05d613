@@ -44,6 +44,5 @@ class ClassAnalyzer:
     @classmethod
     def validate_references(cls, classes: List[Class]):
         """Validate all code gen objects are not cross referenced."""
-        references = [ref for obj in classes for ref in cls.class_references(obj)]
         if len(references) != len(set(references)):
             raise AnalyzerValueError("Cross references detected!")
