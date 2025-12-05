@@ -8,7 +8,7 @@ from xsdata.logger import logger
 from xsdata.utils import collections
 
 
-class ValidateAttributesOverrides(RelativeHandlerInterface):
+class ValidateAttributesOverrides():
     """
     Check override attributes are valid.
 
