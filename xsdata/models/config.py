@@ -134,10 +134,9 @@ class ClassFilterStrategy(Enum):
     :cvar REFERRED_GLOBALS: referredGlobals: Generate all global types
         with at least one reference.
     """
-
-    ALL = "all"
-    ALL_GLOBALS = "allGlobals"
-    REFERRED_GLOBALS = "referredGlobals"
+    ALL = 'all'
+    ALL_GLOBALS = 'allGlobals'
+    REFERRED_GLOBALS = 'referredGlobals'
 
 
 class ObjectType(Enum):
