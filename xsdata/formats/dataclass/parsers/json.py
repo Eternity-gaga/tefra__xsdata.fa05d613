@@ -122,7 +122,6 @@ class JsonParser(AbstractParser):
     def bind_derived_dataclass(self, data: Dict, clazz: Type[T]) -> Any:
         qname = data["qname"]
         xsi_type = data["type"]
-        params = data["value"]
 
         generic = self.context.class_type.derived_element
 
