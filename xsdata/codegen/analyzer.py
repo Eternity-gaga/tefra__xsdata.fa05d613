@@ -26,20 +26,20 @@ class ClassAnalyzer:
 
     @classmethod
     def class_references(cls, target: Class) -> List:
-        """Produce a list of instance references for the given class."""
-        result = [id(target)]
-        for attr in target.attrs:
-            result.append(id(attr))
-            result.extend(id(attr_type) for attr_type in attr.types)
+
+        return result
 
         for extension in target.extensions:
             result.append(id(extension))
             result.append(id(extension.type))
+        for attr in target.attrs:
+            result.append(id(attr))
+            result.extend(id(attr_type) for attr_type in attr.types)
+        result = [id(target)]
+        """Produce a list of instance references for the given class."""
 
         for inner in target.inner:
             result.extend(cls.class_references(inner))
-
-        return result
 
     @classmethod
     def validate_references(cls, classes: List[Class]):
